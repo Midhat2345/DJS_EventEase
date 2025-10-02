@@ -133,7 +133,7 @@ def edit_event(request, event_id):
             return redirect('profile')
     else:
         form = EventForm(instance=event)
-    return render(request, "myapp/edit_event.html", {"form": form})
+    return render(request, "myapp/edit_event.html", {"form": form, "event": event})
 
 
 @login_required
