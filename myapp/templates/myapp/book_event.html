@@ -7,41 +7,66 @@
   <title>Venue Book</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-
 </head>
 <body>
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+</form>
+
+{% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
   <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{% url 'index' %}"><i class="fa-regular fa-calendar" style="color: #ffffff;"></i>Event Booking</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        
-        <div class="collapse navbar-collapse" id="navbarColor01">
+      <a class="navbar-brand" href="{% url 'index' %}">
+        <i class="fa-regular fa-calendar" style="color: #ffffff;"></i> Event Booking
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarColor01">
         <ul class="navbar-nav me-auto">
-            <li class="nav-item">
-            <a class="nav-link active" href="{% url 'index' %}">All Events
-            </a>
-            </li>
-            <li class="nav-item">
-            <a class="nav-link" href="{% url 'book_event' %}">Book Venue</a>
-            </li>
-            <li class="nav-item">
+          <li class="nav-item">
+            <a class="nav-link " href="{% url 'index' %}">All Events</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'profile' %}">My Events</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="{% url 'book_event' %}">Book Venue</a>
+          </li>
+          <li class="nav-item">
             <a class="nav-link" href="{% url 'logout' %}">Logout</a>
-            </li>
+          </li>
         </ul>
-        </div>
+      </div>
     </div>
-    </nav>
-
-
+  </nav>
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+{% endif %}
   <div class="container mt-5">
     <div class="row justify-content-center">
       <div class="col-md-8">
         <div class="card shadow-sm">
           <div class="card-body">
             <h4 class="card-title mb-3 text-center">Book an Event</h4>
-
 
             {% if messages %}
               {% for message in messages %}
@@ -52,10 +77,10 @@
               {% endfor %}
             {% endif %}
 
-
             <form method="post" novalidate>
               {% csrf_token %}
 
+              <!-- Event Name -->
               <div class="mb-3">
                 {{ form.name.label_tag }}
                 {{ form.name }}
@@ -64,6 +89,7 @@
                 {% endfor %}
               </div>
 
+              <!-- Location -->
               <div class="mb-3">
                 {{ form.location.label_tag }}
                 {{ form.location }}
@@ -72,27 +98,45 @@
                 {% endfor %}
               </div>
 
+              <!-- Date, Start Time, End Time -->
               <div class="row">
-                <div class="col-md-6 mb-3">
+                <div class="col-md-4 mb-3">
                   {{ form.date.label_tag }}
                   {{ form.date }}
                   {% for error in form.date.errors %}
                     <div class="text-danger small">{{ error }}</div>
                   {% endfor %}
                 </div>
-                <div class="col-md-6 mb-3">
-                  {{ form.time.label_tag }}
-                  {{ form.time }}
-                  {% for error in form.time.errors %}
+                <div class="col-md-4 mb-3">
+                  {{ form.start_time.label_tag }}
+                  {{ form.start_time }}
+                  {% for error in form.start_time.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                  {% endfor %}
+                </div>
+                <div class="col-md-4 mb-3">
+                  {{ form.end_time.label_tag }}
+                  {{ form.end_time }}
+                  {% for error in form.end_time.errors %}
                     <div class="text-danger small">{{ error }}</div>
                   {% endfor %}
                 </div>
               </div>
 
+              <!-- Club -->
               <div class="mb-3">
                 {{ form.club.label_tag }}
                 {{ form.club }}
                 {% for error in form.club.errors %}
+                  <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <!-- Purpose -->
+              <div class="mb-3">
+                {{ form.purpose.label_tag }}
+                {{ form.purpose }}
+                {% for error in form.purpose.errors %}
                   <div class="text-danger small">{{ error }}</div>
                 {% endfor %}
               </div>
