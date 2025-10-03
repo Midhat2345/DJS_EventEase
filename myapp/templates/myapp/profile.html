@@ -9,12 +9,18 @@
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
+  <nav class="navbar navbar-expand-lg bg-primary px-3" data-bs-theme="dark">
     <div class="container-fluid">
       <a class="navbar-brand" href="{% url 'index' %}">
-        <i class="fa-regular fa-calendar" style="color: #ffffff;"></i> Event Ease
+        <!-- <i class="fa-regular fa-calendar" style="color: #ffffff;"></i> Event Ease -->
+          <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
+         <span style="color: #ffffff;">DJSCE EventEase</span>
       </a>
-      <div class="collapse navbar-collapse">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="true" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse show" id="navbarColor01" style="">
         <ul class="navbar-nav me-auto">
           <li class="nav-item">
             <a class="nav-link" href="{% url 'index' %}">All Events</a>
@@ -48,7 +54,7 @@
     <div class="card shadow-sm">
       <div class="card-body">
         <h4 class="card-title mb-3 text-center">My Booked Events</h4>
-
+        <div class="table-responsive">
         <table class="table table-bordered table-hover">
           <thead class="table-light">
             <tr>
@@ -72,10 +78,10 @@
                 <td>{{ event.end_time }}</td>
                 <td>{{ event.club }}</td>
                 <td class="text-center">
-                  <a href="{% url 'edit_event' event.id %}" class="me-2 btn btn-sm btn-warning">
+                  <a href="{% url 'edit_event' event.id %}" class="my-1 btn btn-sm btn-warning">
                     <i class="fa fa-edit"></i>
                   </a>
-                  <a href="{% url 'delete_event' event.id %}" onclick="return confirm('Are you sure you want to delete this event?');" class="btn btn-sm btn-danger">
+                  <a href="{% url 'delete_event' event.id %}" onclick="return confirm('Are you sure you want to delete this event?');" class="my-1 btn btn-sm btn-danger">
                     <i class="fa fa-trash"></i>
                   </a>
                 </td>
@@ -90,6 +96,7 @@
             {% endif %}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>

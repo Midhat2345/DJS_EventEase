@@ -33,10 +33,18 @@
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div> -->
-         <div class="mb-3">
+
+         <!-- <div class="mb-3">
           <label for="id_name" class="form-label mb-0 pb-0">Name:</label>
           <input type="text" id="id_name" class="form-control" value="{{ form.instance.name }}" readonly>
-        </div>
+        </div> -->
+
+        <div class="mb-3">
+  <label for="id_name" class="form-label">Event Name</label>
+  <input type="text" id="disabledInput" class="form-control" value="{{ event.name }}" disabled="">
+  <!-- Hidden input so the value is submitted -->
+  <input type="hidden" name="name" value="{{ event.name }}">
+</div>
 
         <!-- Location -->
         <div class="mb-3">

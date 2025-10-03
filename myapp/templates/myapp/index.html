@@ -9,12 +9,19 @@
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
+  <nav class="navbar navbar-expand-lg bg-primary px-3" data-bs-theme="dark">
     <div class="container-fluid">
       <a class="navbar-brand" href="{% url 'index' %}">
-        <i class="fa-regular fa-calendar" style="color: #ffffff;"></i> Event Ease
+        <!-- <i class="fa-regular fa-calendar" style="color: #ffffff;"></i> Event Ease -->
+         <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
+         <span style="color: #ffffff;">DJSCE EventEase</span>
       </a>
-      <div class="collapse navbar-collapse">
+
+       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="true" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+      <div class="collapse navbar-collapse show" id="navbarColor01" style="">
         <ul class="navbar-nav me-auto">
           <li class="nav-item">
             <a class="nav-link active" href="{% url 'index' %}">All Events</a>
@@ -31,8 +38,8 @@
         </ul>
         <!-- Search Form -->
         <form class="d-flex" method="get" action="{% url 'index' %}">
-          <input class="form-control me-2" type="search" name="q" placeholder="Search by date (YYYY-MM-DD)" value="{{ request.GET.q }}">
-          <button class="btn btn-outline-light text-white" type="submit">Search</button>
+          <input class="form-control me-sm-2" type="search" name="q" placeholder="Search by date (YYYY-MM-DD)" value="{{ request.GET.q }}">
+          <button class="btn btn-secondary my-2 my-sm-0" type="submit">Search</button>
         </form>
       </div>
     </div>
@@ -51,16 +58,16 @@
     <div class="card shadow-sm">
       <div class="card-body">
         <h4 class="card-title mb-3 text-center">All Events</h4>
-
+        <div class="table-responsive">
         <table class="table table-bordered table-hover">
           <thead class="table-light">
             <tr>
-              <th>Name</th>
-              <th>Location</th>
-              <th>Date</th>
-              <th>Start Time</th>
-              <th>End Time</th>
-              <th>Club</th>
+              <th scope="col">Name</th>
+              <th scope="col">Location</th>
+              <th scope="col">Date</th>
+              <th scope="col">Start Time</th>
+              <th scope="col">End Time</th>
+              <th scope="col">Club</th>
             </tr>
           </thead>
           <tbody>
@@ -68,7 +75,7 @@
           {% if searched_events %}
             {% for event in searched_events %}
             <tr class="table-success">
-              <td>{{ event.name }}</td>
+              <th scope="row">{{ event.name }}</th>
               <td>{{ event.location }}</td>
               <td>{{ event.date }}</td>
               <td>{{ event.start_time }}</td>
@@ -90,7 +97,7 @@
 
           {% for event in events %}
           <tr>
-            <td>{{ event.name }}</td>
+            <td scope="row">{{ event.name }}</td>
             <td>{{ event.location }}</td>
             <td>{{ event.date }}</td>
             <td>{{ event.start_time }}</td>
@@ -101,6 +108,7 @@
 
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>
