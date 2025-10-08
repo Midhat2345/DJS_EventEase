@@ -1,0 +1,102 @@
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day View – {{ date }}</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background-color: #f5f7fa;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background-color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      min-width: 100px;
+    }
+    th {
+      background-color: #007bff;
+      color: white;
+      position: sticky;
+      top: 0;
+    }
+    .location-col {
+      background-color: #f0f0f0;
+      font-weight: bold;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+    .vacant {
+      background-color: #e7f9ed;  /* light green */
+      color: #333;
+    }
+    .booked {
+      background-color: #ffcccc;  /* light red */
+      color: #333;
+      font-weight: 500;
+    }
+    a.back-btn {
+      display: inline-block;
+      margin-bottom: 15px;
+      text-decoration: none;
+      background-color: #007bff;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Schedule for {{ date }}</h2>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Location</th>
+          {% for time in time_slots %}
+            <th>{{ time }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for location in locations %}
+          <tr>
+            <td class="location-col">{{ location }}</td>
+            {% for time in time_slots %}
+              {% with key=location|add:"_"|add:time %}
+                {% with booking=booked_map|get_item:key %}
+                  {% if booking.booked %}
+                    <td class="booked">{{ booking.name }}</td>
+                  {% else %}
+                    <td class="vacant">Vacant</td>
+                  {% endif %}
+                {% endwith %}
+              {% endwith %}
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

@@ -32,6 +32,78 @@ def index(request):
         "searched_events": searched_events,
         "events": other_events,
     })
+from django.core.serializers import serialize
+from django.http import JsonResponse
+from .models import Event
+
+def event_data(request):
+    events = Event.objects.all().values("name", "date", "start_time", "end_time", "location")
+    data = []
+    for e in events:
+        data.append({
+            "title": f"{e['name']} ({e['location']})",
+            "start": f"{e['date']}T{e['start_time']}",
+            "end": f"{e['date']}T{e['end_time']}",
+        })
+    return JsonResponse(data, safe=False)
+from django.shortcuts import render
+from .models import Event
+from datetime import datetime, timedelta
+def day_view(request, date_str):
+    from datetime import datetime
+
+    try:
+        date_obj = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        date_obj = None
+
+    events = Event.objects.filter(date=date_obj) if date_obj else []
+
+    # Time slots from 8:00 to 18:00
+    time_slots = [f"{h:02d}:00" for h in range(8, 19)]
+
+    # Convert all locations to string (avoid mismatches)
+    locations = list(Event.objects.values_list("location", flat=True).distinct())
+    locations = [str(loc).strip() for loc in locations]
+
+    # Initialize map (vacant)
+    booked_map = {}
+    for location in locations:
+        for slot in time_slots:
+            booked_map[f"{location}_{slot}"] = {
+                "booked": False,
+                "color": "white",
+                "name": ""
+            }
+
+    # Mark booked slots
+    for event in events:
+        # Handle location field properly (if it's a ForeignKey or string)
+        loc_name = str(event.location).strip()
+        start_hour = event.start_time.hour
+        end_hour = event.end_time.hour
+
+        for h in range(start_hour, end_hour):
+            key = f"{loc_name}_{h:02d}:00"
+            booked_map[key] = {
+                "booked": True,
+                "color": getattr(event, "color", "#ff9999"),
+                "name": event.name
+            }
+
+    context = {
+        "date": date_obj,
+        "locations": locations,
+        "time_slots": time_slots,
+        "booked_map": booked_map,
+    }
+    return render(request, "myapp/day_view.html", context)
+
+
+def calendar_view(request):
+    # Your calendar logic
+    return render(request, 'myapp/calendar.html')
+
 
 
 # def book_event(request):

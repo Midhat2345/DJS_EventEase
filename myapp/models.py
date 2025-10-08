@@ -17,4 +17,6 @@ class Event(models.Model):
     club = models.CharField(max_length=100, default="Default Club")
     # purpose removed
     created_at = models.DateTimeField(auto_now_add=True)
-   
+    
+    def __str__(self):
+        return f'{self.name} | {self.user}'
