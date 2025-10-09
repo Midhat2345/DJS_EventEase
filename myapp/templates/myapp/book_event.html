@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Venue Book</title>
+  <title>DJSCE EventEase</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 </head>
@@ -17,6 +17,11 @@
           <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
          <span style="color: #ffffff;">DJSCE EventEase</span>
       </a>
+        {% if is_superuser %}
+      <span style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">
+        <i class="fas fa-crown"></i> ADMIN
+      </span>
+      {% endif %}
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -39,6 +44,7 @@
       </div>
     </div>
   </nav>
+
   <form method="post">
     {% csrf_token %}
 
@@ -59,6 +65,7 @@
     </div>
   {% endfor %}
 {% endif %}
+
   <div class="container my-5">
     <div class="row justify-content-center">
       <div class="col-md-8">
@@ -148,5 +155,47 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Script to read URL parameters and pre-fill form fields -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Get URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      
+      // Get the form fields using their anticipated Django ID
+      const dateField = document.getElementById('id_date');
+      const timeField = document.getElementById('id_start_time'); // Assuming 'time' param is for start_time
+      const locationField = document.getElementById('id_location');
+
+      // Function to set the value if the parameter exists
+      const prefillField = (field, paramName) => {
+        const paramValue = urlParams.get(paramName);
+        if (field && paramValue) {
+          field.value = paramValue;
+          // Optionally disable or mark as read-only to prevent user change
+          // field.readOnly = true; 
+        }
+      };
+
+      // Prefill fields
+      prefillField(dateField, 'date');
+      prefillField(timeField, 'time');
+      
+      // Location requires special handling if it's a <select> element (dropdown)
+      if (locationField && urlParams.get('location')) {
+        const locationValue = urlParams.get('location');
+        // If it's a dropdown, try to find the option by value
+        const option = Array.from(locationField.options).find(opt => opt.text.trim() === locationValue.trim());
+        
+        if (option) {
+          locationField.value = option.value;
+        } else {
+          // If it's a text input, just set the value
+          locationField.value = locationValue;
+        }
+      }
+    });
+  </script>
+  
 </body>
 </html>

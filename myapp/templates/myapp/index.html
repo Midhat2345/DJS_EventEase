@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>All Events</title>
+  <title>DJSCE EventEase</title>
 
   <!-- Bootstrap & FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
@@ -20,21 +20,79 @@
     }
     #calendar {
       background: #ffffff;
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 30px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
+
+    .fc-daygrid-day-number {
+    text-decoration: none !important;
+    color: #405ce8 !important;  /* Change color here */
+    font-weight: 600;
+    padding: 10px;
+    margin-top: 10px;
+    margin-right: 10px;
+    font-size: 0.95rem;
+  }
+
+  .fc-daygrid-day-number:hover {
+    text-decoration: none !important;
+  }
+
+  /* Remove underline from day headers */
+  .fc-col-header-cell-cushion {
+    text-decoration: none !important;
+    color: #405ce8 !important;
+  }
+
+  /* All Calendar Buttons - Main Color */
+.fc .fc-button-primary {
+  background-color: #405ce8 !important;  /* Change this to your color */
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 8px 16px !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease;
+  color: white !important;
+}
+
+/* Button Hover Effect */
+.fc .fc-button-primary:hover {
+  background-color: #2e4eea !important;  /* Darker shade for hover */
+  cursor: pointer;
+  /* transform: translateY(-2px); */
+  box-shadow: 0 4px 8px #7d93ff;
+}
+
+/* --- NEW STYLES FOR HIGHLIGHTING --- */
+  .highlight-pulse {
+      transition: background-color 0.3s ease;
+      animation: pulse-bg 1.5s 3; /* Pulse 3 times */
+      border-left: 5px solid #ffc107; /* Visual marker on the left (Amber color) */
+  }
+
+  @keyframes pulse-bg {
+      0% { background-color: #ffc10733; } /* Light amber start (33 is transparency) */
+      50% { background-color: #ffc10799; } /* Brighter amber peak */
+      100% { background-color: #ffc10733; } /* Back to light amber */
+  }
   </style>
 </head>
 
 <body>
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg bg-primary px-3" data-bs-theme="dark">
+  <nav class="navbar navbar-expand-lg bg-primary px-3 sticky top-0" data-bs-theme="dark">
     <div class="container-fluid">
       <a class="navbar-brand" href="{% url 'index' %}">
         <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
         <span style="color: #ffffff;">DJSCE EventEase</span>
       </a>
+      {% if is_superuser %}
+      <span style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">
+        <i class="fas fa-crown"></i> ADMIN
+      </span>
+      {% endif %}
 
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="true" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
@@ -65,13 +123,6 @@
     </div>
   </nav>
 
-  <!-- Calendar Section -->
-  <div class="container my-5">
-    <h4 class="text-center mb-3">Event Calendar</h4>
-    <div id="calendar"></div>
-  </div>
-
-  <!-- Existing Table Section -->
   <div class="container my-5">
     {% if messages %}
       {% for message in messages %}
@@ -81,6 +132,14 @@
         </div>
       {% endfor %}
     {% endif %}
+
+  <!-- Calendar Section -->
+  <div class="container my-5">
+    <!-- <h4 class="text-center mb-3">Event Calendar</h4> -->
+    <div id="calendar"></div>
+  </div>
+
+  <!-- Existing Table Section -->
 
     <div class="card shadow-sm">
       <div class="card-body">
@@ -95,6 +154,11 @@
                 <th scope="col">Start Time</th>
                 <th scope="col">End Time</th>
                 <th scope="col">Club</th>
+
+                {% if is_superuser %}
+                <th scope="col">Created By</th>
+                <th scope="col">Actions</th>
+                {% endif %}
               </tr>
             </thead>
             <tbody>
@@ -107,10 +171,26 @@
                   <td>{{ event.start_time }}</td>
                   <td>{{ event.end_time }}</td>
                   <td>{{ event.club }}</td>
+
+                  {% if is_superuser %}
+          <td>{{ event.user.username }}</td>
+          <td>
+            <a href="{% url 'edit_event' event.id %}" class="btn btn-sm btn-warning" title="Edit Event">
+              <i class="fas fa-edit"></i>
+            </a>
+            <form method="post" action="{% url 'delete_event' event.id %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete {{ event.name }}?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-danger" title="Delete Event">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </td>
+          {% endif %}
+
                 </tr>
                 {% endfor %}
                 <tr>
-                  <td colspan="7" class="text-center fw-bold">Other Events</td>
+                  <td colspan="{% if is_superuser %}8{% else %}6{% endif %}" class="text-center fw-bold">Other Events</td>
                 </tr>
               {% elif request.GET.q %}
                 <tr>
@@ -120,6 +200,8 @@
                 </tr>
               {% endif %}
 
+
+
               {% for event in events %}
               <tr>
                 <td scope="row">{{ event.name }}</td>
@@ -128,6 +210,22 @@
                 <td>{{ event.start_time }}</td>
                 <td>{{ event.end_time }}</td>
                 <td>{{ event.club }}</td>
+
+                {% if is_superuser %}
+        <td>{{ event.user.username }}</td>
+        <td>
+          <a href="{% url 'edit_event' event.id %}" class="btn btn-sm btn-warning" title="Edit Event">
+            <i class="fas fa-edit"></i>
+          </a>
+          <form method="post" action="{% url 'delete_event' event.id %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete {{ event.name }}?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-danger" title="Delete Event">
+              <i class="fas fa-trash"></i>
+            </button>
+          </form>
+        </td>
+        {% endif %}
+
               </tr>
               {% endfor %}
             </tbody>
@@ -156,11 +254,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     dateClick: function(info) {
       const url = "{% url 'day_view' '2025-01-01' %}".replace("2025-01-01", info.dateStr);
-      window.open(url, "_blank"); 
+      window.location.href=url;
     }
   });
 
   calendar.render();
+
+  
 });
 </script>
 

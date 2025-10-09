@@ -1,17 +1,14 @@
-from django.shortcuts import render, redirect
 from django.contrib import messages
-from .models import Event
 from .forms import EventForm
 from django.shortcuts import render, redirect
-from django.shortcuts import render
 from .models import Event
-from datetime import datetime
-from .forms import EventForm
-from .models import Event
-from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.decorators import login_required
+from django.core.serializers import serialize
+from django.http import JsonResponse
+from datetime import datetime, timedelta
+from django.shortcuts import get_object_or_404
 
 # Create your views here.
 #function based view n class based view - we'll use function based view
@@ -31,10 +28,8 @@ def index(request):
     return render(request, "myapp/index.html", {
         "searched_events": searched_events,
         "events": other_events,
+        "is_superuser": request.user.is_superuser,  # ADDED THIS LINE
     })
-from django.core.serializers import serialize
-from django.http import JsonResponse
-from .models import Event
 
 def event_data(request):
     events = Event.objects.all().values("name", "date", "start_time", "end_time", "location")
@@ -46,9 +41,8 @@ def event_data(request):
             "end": f"{e['date']}T{e['end_time']}",
         })
     return JsonResponse(data, safe=False)
-from django.shortcuts import render
-from .models import Event
-from datetime import datetime, timedelta
+
+
 def day_view(request, date_str):
     from datetime import datetime
 
@@ -104,20 +98,6 @@ def calendar_view(request):
     # Your calendar logic
     return render(request, 'myapp/calendar.html')
 
-
-
-# def book_event(request):
-    # if request.method == 'POST':
-    #     form = EventForm(request.POST)
-    #     if form.is_valid():
-    #         form.save()
-    #         messages.success(request, "Event booked successfully!")
-    #         return redirect('book_event')
-    #     else:
-    #         messages.error(request, "Please fix the errors below.")
-    # else:
-    #     form = EventForm()
-    # return render(request, 'myapp/book_event.html', {'form': form})
 
 
 def _add_bootstrap_classes(form):
@@ -180,9 +160,7 @@ def home(request):
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
-from .models import Event
-from .forms import EventForm
+
 
 @login_required
 def profile(request):
@@ -191,17 +169,25 @@ def profile(request):
     return render(request, "myapp/profile.html", {
         "user": request.user,
         "my_events": my_events,
+        "is_superuser": request.user.is_superuser,  # ADDED THIS LINE
     })
 
 
 @login_required
 def edit_event(request, event_id):
-    event = get_object_or_404(Event, id=event_id, user=request.user)  # ensure user owns it
+    if request.user.is_superuser:
+        event = get_object_or_404(Event, id=event_id)
+    else:
+        event = get_object_or_404(Event, id=event_id, user=request.user)  # ensure user owns it
+
     if request.method == "POST":
         form = EventForm(request.POST, instance=event)
         if form.is_valid():
             form.save()
             messages.success(request, f"Event '{form.cleaned_data['name']}' updated successfully!")
+
+            if request.user.is_superuser:
+                return redirect('index')
             return redirect('profile')
     else:
         form = EventForm(instance=event)
@@ -210,11 +196,17 @@ def edit_event(request, event_id):
 
 @login_required
 def delete_event(request, event_id):
-    event = get_object_or_404(Event, id=event_id, user=request.user)  # ensure user owns it
+    if request.user.is_superuser:
+        event = get_object_or_404(Event, id=event_id)
+    else:
+        event = get_object_or_404(Event, id=event_id, user=request.user)  # ensure user owns it
+
     event.delete()
     messages.success(request, f"Event '{event.name}' deleted successfully!")
-    return redirect('profile')
 
+    if request.user.is_superuser:
+        return redirect('index')
+    return redirect('profile')
 
 
 @login_required
@@ -241,12 +233,7 @@ def event_list(request):
         "conflict_messages": conflict_messages,
     }
     return render(request, "myapp/book_event.html", context)
-from datetime import datetime
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from .models import Event
-from .forms import EventForm
+
 
 @login_required
 def book_event(request):
@@ -287,12 +274,13 @@ def book_event(request):
                 messages.success(request, f"'{form.cleaned_data['name']}' booked successfully!")
                 return redirect('book_event')
 
-    return render(request, "myapp/book_event.html", {"form": form})
+    return render(request, "myapp/book_event.html", {"form": form, "is_superuser": request.user.is_superuser})
 
 @login_required
 def profile(request):
     my_events = Event.objects.filter(user=request.user).order_by('date', 'start_time')
-    return render(request, "myapp/profile.html", {"my_events": my_events, "user": request.user})
+    return render(request, "myapp/profile.html", {"my_events": my_events, "user": request.user, "is_superuser": request.user.is_superuser,  # ADDED THIS LINE
+})
 
 
 @login_required
