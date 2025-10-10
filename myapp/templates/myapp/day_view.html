@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DJSCE EventEase</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 
   <style>
@@ -73,19 +73,18 @@
   </style>
 </head>
 <body>
-  <!-- <h2>Schedule for {{ date }}</h2> -->
-    <a href="{% url 'index' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none zephyr-primary-text mb-4">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
-        <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
-      </svg>
-      <span>Back to Calendar</span>
-    </a>
+  <a href="{% url 'index' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none zephyr-primary-text mb-4">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+    </svg>
+    <span>Back to Calendar</span>
+  </a>
 
-   <header class="text-center mb-5 bg-white p-4 rounded-3 shadow-sm">
-      <h1 class="fs-4 fw-bold text-dark mb-0">
-        Schedule View: <span class="zephyr-primary-text">{{ date }}</span>
-      </h1>
-    </header>
+  <header class="text-center mb-5 bg-white p-4 rounded-3 shadow-sm">
+    <h1 class="fs-4 fw-bold text-dark mb-0">
+      Schedule View: <span class="zephyr-primary-text">{{ date }}</span>
+    </h1>
+  </header>
 
   <div class="table-container">
     <table>
@@ -106,20 +105,24 @@
                 {% with booking=booked_map|get_item:key %}
                   {% if booking.booked %}
                     <td class="booked">
-                        <button type="button" 
-                           class="btn btn-link d-block w-100 h-100 text-decoration-none p-0 text-black fw-bold" 
-                           data-bs-toggle="modal" 
-                           data-bs-target="#eventDetailModal"
-                           data-event-name="{{ booking.name }}"
-                           data-event-date="{{ date }}"
-                           data-event-time="{{ time }}"
-                           data-event-location="{{ location }}"
-                           data-event-description="{{ booking.description|default:'No description provided.' }}">
-                            {{ booking.name }}
-                        </button>
-                      </td>
+                      <button type="button"
+                        class="btn btn-link d-block w-100 h-100 text-decoration-none p-0 text-black fw-bold"
+                        data-bs-toggle="modal"
+                        data-bs-target="#eventDetailModal"
+                        data-event-id="{{ booking.id }}"
+                        data-event-name="{{ booking.name }}"
+                        data-event-date="{{ date }}"
+                        data-event-time="{{ time }}"
+                        data-event-location="{{ location }}"
+                        data-event-description="{{ booking.description|default:'No description provided.' }}">
+                        {{ booking.name }}
+                      </button>
+                    </td>
                   {% else %}
-                    <td class="vacant py-3"><a href="{% url 'book_event' %}?date={{ date|urlencode }}&time={{ time|urlencode }}&location={{ location|urlencode }}"  class="text-decoration-none text-black">Vacant</a></td>
+                    <td class="vacant py-3">
+                      <a href="{% url 'book_event' %}?date={{ date|urlencode }}&time={{ time|urlencode }}&location={{ location|urlencode }}"
+                        class="text-decoration-none text-black">Vacant</a>
+                    </td>
                   {% endif %}
                 {% endwith %}
               {% endwith %}
@@ -128,54 +131,65 @@
         {% endfor %}
       </tbody>
     </table>
+  </div>
 
+  <!-- Modal with Edit & Delete buttons -->
   <div class="modal fade" id="eventDetailModal" tabindex="-1" aria-labelledby="eventDetailModalLabel" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="eventDetailModalLabel">Event Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p><strong>Name:</strong> <span id="modalEventName"></span></p>
-        <p><strong>Date:</strong> <span id="modalEventDate"></span></p>
-        <p><strong>Time:</strong> <span id="modalEventTime"></span></p>
-        <p><strong>Location:</strong> <span id="modalEventLocation"></span></p>
-        <hr>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="eventDetailModalLabel">Event Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p><strong>Name:</strong> <span id="modalEventName"></span></p>
+          <p><strong>Date:</strong> <span id="modalEventDate"></span></p>
+          <p><strong>Time:</strong> <span id="modalEventTime"></span></p>
+          <p><strong>Location:</strong> <span id="modalEventLocation"></span></p>
+          <p><strong>Description:</strong> <span id="modalEventDescription"></span></p>
+          <hr>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <a href="#" id="modalEditButton" class="btn btn-primary">Edit</a>
+          <a href="#" id="modalDeleteButton" class="btn btn-danger">Delete</a>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<script>
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
     const eventDetailModal = document.getElementById('eventDetailModal');
-    
-    // Check if the modal element exists before trying to attach a listener
-    if (eventDetailModal) { 
-      eventDetailModal.addEventListener('show.bs.modal', function (event) {
-        // Button that triggered the modal is in event.relatedTarget
-        const button = event.relatedTarget;
-        
-        // Extract info from data-bs-* attributes
-        const name = button.getAttribute('data-event-name');
-        const date = button.getAttribute('data-event-date');
-        const time = button.getAttribute('data-event-time');
-        const location = button.getAttribute('data-event-location');
-        const description = button.getAttribute('data-event-description');
 
-        // Update the modal's content.
-        document.getElementById('modalEventName').textContent = name;
-        document.getElementById('modalEventDate').textContent = date;
-        document.getElementById('modalEventTime').textContent = time;
-        document.getElementById('modalEventLocation').textContent = location;
-        document.getElementById('modalEventDescription').textContent = description;
-      });
+    if (eventDetailModal) {
+        eventDetailModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget; // Button that triggered modal
+            const eventId = button.getAttribute('data-event-id'); // <-- use this
+
+            // Fill modal text
+            document.getElementById('modalEventName').textContent = button.getAttribute('data-event-name');
+            document.getElementById('modalEventDate').textContent = button.getAttribute('data-event-date');
+            document.getElementById('modalEventTime').textContent = button.getAttribute('data-event-time');
+            document.getElementById('modalEventLocation').textContent = button.getAttribute('data-event-location');
+            document.getElementById('modalEventDescription').textContent = button.getAttribute('data-event-description');
+
+            document.getElementById('modalEditButton').setAttribute('href', `/edit-event/${eventId}/`);
+            const deleteBtn = document.getElementById('modalDeleteButton');
+            deleteBtn.setAttribute('href', `/delete-event/${eventId}/`);
+
+            // Confirm delete
+            deleteBtn.onclick = function(e) {
+                if (!confirm('Are you sure you want to delete this event?')) {
+                    e.preventDefault();
+                }
+            };
+        });
     }
+});
   </script>
 </body>
 </html>
