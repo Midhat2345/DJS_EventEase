@@ -78,9 +78,6 @@
       {% endfor %}
     {% endif %}
 
-    <!-- Calendar Section -->
-    <div id="calendar"></div>
-
     <!-- Tabs for Events and Stalls -->
     <ul class="nav nav-tabs my-4" id="viewTab" role="tablist">
       <li class="nav-item" role="presentation">
@@ -138,46 +135,38 @@
           </table>
         </div>
       </div>
-
-      <!-- Stalls Tab (same style as events) -->
-      <div class="tab-pane fade" id="stalls" role="tabpanel">
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th class="location-col">Location/<br>Time</th>
-                {% for time in time_slots %}
-                  <th>{{ time }}</th>
-                {% endfor %}
-              </tr>
-            </thead>
-            <tbody>
-              {% for location in stall_locations %}
-              <tr>
-                <td class="location-col">{{ location }}</td>
-                {% for time in time_slots %}
-                  {% with key=location|add:"_"|add:time %}
-                  {% with booking=stalled_map|get_item:key %}
-                    {% if booking.booked %}
-                      <td class="booked">
-                        {{ booking.name }}
-                      </td>
-                    {% else %}
-                      <td class="vacant py-3">
-                        Vacant
-                      </td>
-                    {% endif %}
-                  {% endwith %}
-                  {% endwith %}
-                {% endfor %}
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+<!-- Stalls Tab -->
+<div class="tab-pane fade" id="stalls" role="tabpanel">
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th class="location-col">Location</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for location in stall_locations %}
+        <tr>
+          <td class="location-col">{{ location }}</td>
+          <td>
+            {% with key=location|add:"_"|add:date %}
+              {% with booking=stalled_map|get_item:key %}
+                {% if booking.booked %}
+                  <span class="booked">{{ booking.name }}</span>
+                {% else %}
+                  <span class="vacant">Vacant</span>
+                {% endif %}
+              {% endwith %}
+            {% endwith %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
+</div>
+
 
   <!-- Event Detail Modal -->
   <div class="modal fade" id="eventDetailModal" tabindex="-1" aria-hidden="true">

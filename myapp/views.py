@@ -1,13 +1,13 @@
 from django.contrib import messages
-from .forms import EventForm
+from .forms import EventForm, StallForm
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Event, Stall
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.decorators import login_required
-from django.core.serializers import serialize
 from django.http import JsonResponse
-from datetime import datetime, timedelta
+from datetime import datetime
+
 
 # -----------------------------
 # INDEX / HOME
@@ -53,14 +53,9 @@ def day_view(request, date_str):
     except ValueError:
         date_obj = None
 
-    # -----------------------------
-    # EVENTS
-    # -----------------------------
     events = Event.objects.filter(date=date_obj) if date_obj else []
     time_slots = [f"{h:02d}:00" for h in range(8, 19)]
-    event_locations = [
-        'Seminar_Hall', 'Conference_Room', 'Library_Seminar_Hall', 'Canteen'
-    ]
+    event_locations = ['Seminar_Hall', 'Conference_Room', 'Library_Seminar_Hall', 'Canteen']
 
     booked_map = {}
     for loc in event_locations:
@@ -80,9 +75,6 @@ def day_view(request, date_str):
                 'description': getattr(event, 'description', '')
             })
 
-    # -----------------------------
-    # STALLS
-    # -----------------------------
     stalls = Stall.objects.filter(date=date_obj) if date_obj else []
     stall_locations = [
         'Lobby_Ground', 'Lobby_2nd_Floor', 'Lobby_3rd_Floor',
@@ -169,43 +161,79 @@ def delete_event(request, event_id):
 
 
 # -----------------------------
-# BOOK EVENT
+# BOOK EVENT / STALL  ✅ FIXED WITH CONFLICT LOGIC
 # -----------------------------
 @login_required
 def book_event(request):
-    form = EventForm(request.POST or None)
+    venue_locations = ["Canteen", "Library_Seminar_Hall", "Conference_Room", "Seminar_Hall"]
+    stall_locations = [
+        "Lobby_Ground", "Lobby_2nd_Floor", "Lobby_3rd_Floor",
+        "Lobby_4th_Floor", "Lobby_5th_Floor", "Lobby_6th_Floor"
+    ]
 
-    if request.method == "POST":
-        if form.is_valid():
-            date = form.cleaned_data['date']
-            start_time = form.cleaned_data['start_time']
-            end_time = form.cleaned_data['end_time']
-            start_dt = datetime.combine(date, start_time)
-            end_dt = datetime.combine(date, end_time)
-            conflict_found = False
+    if request.method == 'POST':
+        booking_type = request.POST.get('booking_type')
 
-            existing_events = Event.objects.filter(date=date)
-            for event in existing_events:
-                event_start = datetime.combine(event.date, event.start_time)
-                event_end = datetime.combine(event.date, event.end_time)
-                if start_dt < event_end and end_dt > event_start and event.location == form.cleaned_data['location']:
-                    conflict_found = True
-                    error_msg = (
-                        f"Booking Conflict: Your event overlaps with {event.name} "
-                        f"scheduled from {event.start_time.strftime('%I:%M %p')} to "
-                        f"{event.end_time.strftime('%I:%M %p')} at the same location."
-                    )
-                    form.add_error(None, error_msg)
-                    break
+        # -----------------------------
+        # VENUE BOOKING
+        # -----------------------------
+        if booking_type == 'venue':
+            form = EventForm(request.POST)
+            if form.is_valid():
+                date = form.cleaned_data['date']
+                location = form.cleaned_data['location']
+                start_time = form.cleaned_data['start_time']
+                end_time = form.cleaned_data['end_time']
 
-            if not conflict_found:
-                new_event = form.save(commit=False)
-                new_event.user = request.user
-                new_event.save()
-                messages.success(request, f"'{form.cleaned_data['name']}' booked successfully!")
-                return redirect('book_event')
+                # Conflict detection for overlapping times
+                conflicts = Event.objects.filter(
+                    date=date,
+                    location=location,
+                    start_time__lt=end_time,
+                    end_time__gt=start_time
+                )
 
-    return render(request, "myapp/book_event.html", {"form": form, "is_superuser": request.user.is_superuser})
+                if conflicts.exists():
+                    messages.error(request, f"❌ Conflict: {location} is already booked for this time slot.")
+                else:
+                    event = form.save(commit=False)
+                    event.user = request.user
+                    event.save()
+                    messages.success(request, "✅ Venue booked successfully!")
+                    return redirect('index')
+            else:
+                messages.error(request, "Please correct the errors in the venue form.")
+
+        # -----------------------------
+        # STALL BOOKING
+        # -----------------------------
+        elif booking_type == 'stall':
+            form = StallForm(request.POST, request.FILES)
+            if form.is_valid():
+                date = form.cleaned_data['date']
+                location = form.cleaned_data['location']
+
+                # Conflict detection: same date + same location not allowed
+                if Stall.objects.filter(date=date, location=location).exists():
+                    messages.error(request, f"❌ Conflict: A stall at {location} is already booked for {date}.")
+                else:
+                    stall = form.save(commit=False)
+                    stall.user = request.user
+                    stall.save()
+                    messages.success(request, "✅ Stall booked successfully!")
+                    return redirect('index')
+            else:
+                print(form.errors)
+                messages.error(request, "Please correct the errors in the stall form.")
+    else:
+        form = None
+
+    return render(request, 'myapp/book_event.html', {
+        'event_form': EventForm(),
+        'stall_form': StallForm(),
+        'venue_locations': venue_locations,
+        'stall_locations': stall_locations,
+    })
 
 
 # -----------------------------

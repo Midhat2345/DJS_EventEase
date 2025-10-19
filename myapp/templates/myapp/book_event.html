@@ -2,219 +2,160 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DJSCE EventEase</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
-  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-  <style>
-    .modal-backdrop.show { opacity: 0.8; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Event or Stall</title>
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 </head>
 <body>
+<div class="container my-5">
+  <h2 class="text-center mb-4">Book Venue / Stall</h2>
 
-  <!-- NAVBAR -->
-  <nav class="navbar navbar-expand-lg bg-primary px-3" data-bs-theme="dark">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="{% url 'index' %}">
-        <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
-        <span style="color: #ffffff;">DJSCE EventEase</span>
-      </a>
-      {% if is_superuser %}
-        <span style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">
-          <i class="fas fa-crown"></i> ADMIN
-        </span>
-      {% endif %}
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarColor01">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">All Events</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">My Events</a></li>
-          <li class="nav-item"><a class="nav-link active" href="{% url 'book_event' %}">Book Venue</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-
-  <!-- ALERTS -->
   {% if messages %}
     {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
     {% endfor %}
   {% endif %}
 
-  <!-- MAIN FORM -->
-  <div class="container my-5">
-    <div class="row justify-content-center">
-      <div class="col-md-8">
-        <div class="card shadow-sm">
-          <div class="card-body">
-            <h4 class="card-title mb-3 text-center" id="form-title">Book an Event</h4>
-
-            <form method="post" enctype="multipart/form-data" novalidate>
-              {% csrf_token %}
-
-              <!-- Hidden booking type -->
-              <input type="hidden" name="booking_type" id="booking_type" value="venue">
-
-              <!-- Event Name -->
-              <div class="mb-3">
-                {{ form.name.label_tag }}
-                {{ form.name }}
-                {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-              </div>
-
-              <!-- Location -->
-              <div class="mb-3">
-                {{ form.location.label_tag }}
-                {{ form.location }}
-                {% for error in form.location.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-              </div>
-
-              <!-- Timing Fields -->
-              <div id="time-fields">
-                <div class="row">
-                  <div class="col-md-4 mb-3">
-                    {{ form.date.label_tag }}
-                    {{ form.date }}
-                    {% for error in form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    {{ form.start_time.label_tag }}
-                    {{ form.start_time }}
-                    {% for error in form.start_time.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    {{ form.end_time.label_tag }}
-                    {{ form.end_time }}
-                    {% for error in form.end_time.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                  </div>
-                </div>
-              </div>
-
-              <!-- Club -->
-              <div class="mb-3">
-                {{ form.club.label_tag }}
-                {{ form.club }}
-                {% for error in form.club.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-              </div>
-
-              <!-- Purpose -->
-              <div class="mb-3">
-                {{ form.purpose.label_tag }}
-                {{ form.purpose }}
-                {% for error in form.purpose.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-              </div>
-
-              <!-- Event Description (Venue only) -->
-              <div class="mb-3" id="event-description">
-                <label for="event_desc" class="form-label">Event Description</label>
-                <textarea id="event_desc" name="event_description" class="form-control" rows="3" placeholder="Enter event details..."></textarea>
-              </div>
-
-              <!-- Faculty Incharge (Venue only) -->
-              <div class="mb-3" id="faculty-incharge">
-                <label for="faculty_incharge" class="form-label">Faculty In-charge Name</label>
-                <input type="text" id="faculty_incharge" name="faculty_incharge" class="form-control" placeholder="Enter faculty name">
-              </div>
-
-              <!-- MOU Upload (Stall only) -->
-              <div class="mb-3" id="mou-upload" style="display: none;">
-                <label for="mou_file" class="form-label">MOU Document (PDF or DOC)</label>
-                <input type="file" id="mou_file" name="mou_file" class="form-control" accept=".pdf,.doc,.docx">
-              </div>
-
-              <button type="submit" class="btn btn-primary w-100">Submit</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- POPUP -->
-  <div class="modal fade" id="bookingTypeModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <!-- Modal -->
+  <div class="modal" id="bookingTypeModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content text-center">
-        <div class="modal-header">
-          <h5 class="modal-title w-100">Select Booking Type</h5>
-        </div>
-        <div class="modal-body">
-          <p>Please choose what you want to book:</p>
-          <div class="d-flex justify-content-around mt-4">
-            <button id="bookVenueBtn" class="btn btn-primary px-4 py-2"><i class="fa-solid fa-building me-2"></i>Book Venue</button>
-            <button id="bookStallBtn" class="btn btn-success px-4 py-2"><i class="fa-solid fa-store me-2"></i>Book Stall</button>
-          </div>
+      <div class="modal-content text-center p-3">
+        <h5>Select Booking Type</h5>
+        <div class="mt-3">
+          <button id="venueBtn" class="btn btn-primary me-2">Book Venue</button>
+          <button id="stallBtn" class="btn btn-success">Book Stall</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const modal = new bootstrap.Modal(document.getElementById('bookingTypeModal'));
-      const timeFields = document.getElementById('time-fields');
-      const title = document.getElementById('form-title');
-      const bookingType = document.getElementById('booking_type');
+  <!-- VENUE FORM -->
+  <form method="post" enctype="multipart/form-data" id="venueForm" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="booking_type" value="venue">
+    
+    <div class="mb-3">
+      <label class="form-label">Event Name</label>
+      <input type="text" name="name" class="form-control" required>
+    </div>
 
-      const eventDesc = document.getElementById('event-description');
-      const facultyField = document.getElementById('faculty-incharge');
-      const mouUpload = document.getElementById('mou-upload');
+    <div class="mb-3">
+      <label class="form-label">Location</label>
+      <select name="location" class="form-select" required>
+        <option value="">Select Location</option>
+        {% for loc in venue_locations %}
+          <option value="{{ loc }}">{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </div>
 
-      // Show popup immediately
-      modal.show();
+    <div class="mb-3">
+      <label class="form-label">Date</label>
+      <input type="date" name="date" class="form-control" required>
+    </div>
 
-      // Venue Booking
-      document.getElementById('bookVenueBtn').addEventListener('click', () => {
-        bookingType.value = 'venue';
-        title.textContent = 'Book Venue';
-        timeFields.style.display = 'block';
-        eventDesc.style.display = 'block';
-        facultyField.style.display = 'block';
-        mouUpload.style.display = 'none';
-        modal.hide();
-      });
+    <div class="mb-3">
+      <label class="form-label">Start Time</label>
+      <input type="time" name="start_time" class="form-control" required>
+    </div>
 
-      // Stall Booking
-      document.getElementById('bookStallBtn').addEventListener('click', () => {
-        bookingType.value = 'stall';
-        title.textContent = 'Book Stall';
-        timeFields.style.display = 'none';
-        eventDesc.style.display = 'none';
-        facultyField.style.display = 'none';
-        mouUpload.style.display = 'block';
-        modal.hide();
-      });
+    <div class="mb-3">
+      <label class="form-label">End Time</label>
+      <input type="time" name="end_time" class="form-control" required>
+    </div>
 
-      // Prefill fields if coming from URL
-      const urlParams = new URLSearchParams(window.location.search);
-      const dateField = document.getElementById('id_date');
-      const timeField = document.getElementById('id_start_time');
-      const locationField = document.getElementById('id_location');
+    <div class="mb-3">
+      <label class="form-label">Purpose</label>
+      <input type="text" name="purpose" class="form-control" required>
+    </div>
 
-      const prefillField = (field, paramName) => {
-        const paramValue = urlParams.get(paramName);
-        if (field && paramValue) field.value = paramValue;
-      };
+    <div class="mb-3">
+      <label class="form-label">Club Name</label>
+      <input type="text" name="club" class="form-control" required>
+    </div>
 
-      prefillField(dateField, 'date');
-      prefillField(timeField, 'time');
+    <div class="mb-3">
+      <label class="form-label">Faculty Incharge</label>
+      <input type="text" name="faculty_incharge" class="form-control" required>
+    </div>
 
-      if (locationField && urlParams.get('location')) {
-        const locationValue = urlParams.get('location');
-        const option = Array.from(locationField.options).find(opt => opt.text.trim() === locationValue.trim());
-        if (option) locationField.value = option.value;
-        else locationField.value = locationValue;
-      }
-    });
-  </script>
+    <button class="btn btn-primary w-100">Book Venue</button>
+  </form>
 
+  <!-- STALL FORM -->
+  <form method="post" enctype="multipart/form-data" id="stallForm" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="booking_type" value="stall">
+
+    <div class="mb-3">
+      <label class="form-label">Stall Name</label>
+      <input type="text" name="name" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Location</label>
+      <select name="location" class="form-select" required>
+        <option value="">Select Location</option>
+        {% for loc in stall_locations %}
+          <option value="{{ loc }}">{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Date</label>
+      <input type="date" name="date" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Club Name</label>
+      <input type="text" name="club" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Upload MOU (PDF)</label>
+      <input type="file" name="mou_pdf" accept=".pdf" class="form-control" required>
+    </div>
+
+    <button class="btn btn-success w-100">Book Stall</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  
+  document.addEventListener("DOMContentLoaded", function () {
+    {% if messages %}
+      {% for message in messages %}
+        {% if message.tags == 'error' %}
+          {% if request.session.open_modal == 'stall' %}
+            var stallModal = new bootstrap.Modal(document.getElementById('stallModal'));
+            stallModal.show();
+          {% elif request.session.open_modal == 'venue' %}
+            var venueModal = new bootstrap.Modal(document.getElementById('venueModal'));
+            venueModal.show();
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  });
+
+const modal = new bootstrap.Modal(document.getElementById('bookingTypeModal'));
+modal.show();
+
+document.getElementById('venueBtn').onclick = () => {
+  document.getElementById('venueForm').style.display = 'block';
+  document.getElementById('stallForm').style.display = 'none';
+  modal.hide();
+};
+document.getElementById('stallBtn').onclick = () => {
+  document.getElementById('stallForm').style.display = 'block';
+  document.getElementById('venueForm').style.display = 'none';
+  modal.hide();
+};
+
+
+</script>
 </body>
 </html>

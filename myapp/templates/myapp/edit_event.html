@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Edit Event</title>
+  <title>Edit {{ is_stall|yesno:"Stall,Event" }}</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 </head>
@@ -11,9 +11,8 @@
 <div class="container my-5">
   <div class="card shadow-sm">
     <div class="card-body">
-      <h4 class="mb-4">Edit Event - <span class="text-primary">{{ event.name }}</span></h4>
+      <h4 class="mb-4">Edit {{ is_stall|yesno:"Stall,Event" }} - <span class="text-primary">{{ event.name }}</span></h4>
 
-      <!-- Show non-field errors -->
       {% if form.non_field_errors %}
         <div class="alert alert-danger" role="alert">
           {% for error in form.non_field_errors %}
@@ -25,28 +24,15 @@
       <form method="post">
         {% csrf_token %}
 
-        <!-- Event Name -->
-        <!-- <div class="mb-3">
-          {{ form.name.label_tag }}
-          {{ form.name }}
-          {% for error in form.name.errors %}
-            <div class="text-danger small">{{ error }}</div>
-          {% endfor %}
-        </div> -->
-
-         <!-- <div class="mb-3">
-          <label for="id_name" class="form-label mb-0 pb-0">Name:</label>
-          <input type="text" id="id_name" class="form-control" value="{{ form.instance.name }}" readonly>
-        </div> -->
-
+        <!-- Event/Stall Name (readonly) -->
         <div class="mb-3">
-  <label for="id_name" class="form-label">Event Name</label>
-  <input type="text" id="disabledInput" class="form-control" value="{{ event.name }}" disabled="">
-  <!-- Hidden input so the value is submitted -->
-  <input type="hidden" name="name" value="{{ event.name }}">
-</div>
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" value="{{ event.name }}" disabled>
+          <input type="hidden" name="name" value="{{ event.name }}">
+        </div>
 
-        <!-- Location -->
+        {% if not is_stall %}
+        <!-- Venue-specific fields -->
         <div class="mb-3">
           {{ form.location.label_tag }}
           {{ form.location }}
@@ -55,7 +41,6 @@
           {% endfor %}
         </div>
 
-        <!-- Date -->
         <div class="mb-3">
           {{ form.date.label_tag }}
           {{ form.date }}
@@ -64,7 +49,6 @@
           {% endfor %}
         </div>
 
-        <!-- Start & End Time -->
         <div class="row">
           <div class="col-md-6 mb-3">
             {{ form.start_time.label_tag }}
@@ -82,7 +66,6 @@
           </div>
         </div>
 
-        <!-- Club -->
         <div class="mb-3">
           {{ form.club.label_tag }}
           {{ form.club }}
@@ -91,7 +74,6 @@
           {% endfor %}
         </div>
 
-        <!-- Purpose -->
         <div class="mb-3">
           {{ form.purpose.label_tag }}
           {{ form.purpose }}
@@ -99,6 +81,24 @@
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div>
+        {% else %}
+        <!-- Stall-specific fields -->
+        <div class="mb-3">
+          {{ form.stall_type.label_tag }}
+          {{ form.stall_type }}
+          {% for error in form.stall_type.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.date.label_tag }}
+          {{ form.date }}
+          {% for error in form.date.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
 
         <button type="submit" class="btn btn-success">Save Changes</button>
         <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
