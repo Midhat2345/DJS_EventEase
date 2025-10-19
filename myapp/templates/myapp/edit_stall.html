@@ -1,0 +1,85 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Edit Stall</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<body>
+<div class="container my-5">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h4 class="mb-4">Edit Stall - <span class="text-primary">{{ stall.name }}</span></h4>
+
+      <!-- Non-field errors -->
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Stall Name (read-only) -->
+        <div class="mb-3">
+          <label class="form-label">Stall Name</label>
+          <input type="text" class="form-control" value="{{ stall.name }}" disabled>
+          <input type="hidden" name="name" value="{{ stall.name }}">
+        </div>
+
+        <!-- Location -->
+        <div class="mb-3">
+          {{ form.location.label_tag }}
+          {{ form.location }}
+          {% for error in form.location.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Date -->
+        <div class="mb-3">
+          {{ form.date.label_tag }}
+          {{ form.date }}
+          {% for error in form.date.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Club / Department -->
+        <div class="mb-3">
+          {{ form.club.label_tag }}
+          {{ form.club }}
+          {% for error in form.club.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- MOU Document Upload -->
+        <div class="mb-3">
+          <label for="id_mou" class="form-label">MOU Document (PDF/DOC)</label>
+          {{ form.mou }}
+          {% if stall.mou %}
+            <p class="mt-2">
+              Current File: 
+              <a href="{{ stall.mou.url }}" target="_blank">{{ stall.mou.name|basename }}</a>
+            </p>
+          {% endif %}
+          {% for error in form.mou.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

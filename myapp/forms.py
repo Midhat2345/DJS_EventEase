@@ -1,5 +1,5 @@
 from django import forms
-from .models import Event
+from .models import Event,Stall
 
 class EventForm(forms.ModelForm):
     class Meta:
@@ -38,3 +38,7 @@ class EventForm(forms.ModelForm):
                 raise forms.ValidationError("This venue is already booked for the selected time.")
 
         return cleaned_data
+class StallForm(forms.ModelForm):
+    class Meta:
+        model = Stall
+        fields = ['location', 'date', 'club', 'mou']

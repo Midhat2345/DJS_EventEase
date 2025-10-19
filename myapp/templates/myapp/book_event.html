@@ -7,124 +7,94 @@
   <title>DJSCE EventEase</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <style>
+    .modal-backdrop.show { opacity: 0.8; }
+  </style>
 </head>
 <body>
- 
+
+  <!-- NAVBAR -->
   <nav class="navbar navbar-expand-lg bg-primary px-3" data-bs-theme="dark">
     <div class="container-fluid">
       <a class="navbar-brand" href="{% url 'index' %}">
-        <!-- <i class="fa-regular fa-calendar" style="color: #ffffff;"></i> Event Ease -->
-          <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
-         <span style="color: #ffffff;">DJSCE EventEase</span>
+        <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
+        <span style="color: #ffffff;">DJSCE EventEase</span>
       </a>
-        {% if is_superuser %}
-      <span style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">
-        <i class="fas fa-crown"></i> ADMIN
-      </span>
+      {% if is_superuser %}
+        <span style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">
+          <i class="fas fa-crown"></i> ADMIN
+        </span>
       {% endif %}
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01">
         <span class="navbar-toggler-icon"></span>
       </button>
-      
       <div class="collapse navbar-collapse" id="navbarColor01">
         <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link " href="{% url 'index' %}">All Events</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'profile' %}">My Events</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" href="{% url 'book_event' %}">Book Venue</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
-          </li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">All Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">My Events</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{% url 'book_event' %}">Book Venue</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
         </ul>
       </div>
     </div>
   </nav>
 
-  <form method="post">
-    {% csrf_token %}
+  <!-- ALERTS -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
 
-    {% if form.non_field_errors %}
-        <div class="alert alert-danger fade show" role="alert">
-            {% for error in form.non_field_errors %}
-                <div>{{ error }}</div>
-            {% endfor %}
-        </div>
-    {% endif %}
-</form>
-
-{% if messages %}
-  {% for message in messages %}
-    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-      {{ message }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-  {% endfor %}
-{% endif %}
-
+  <!-- MAIN FORM -->
   <div class="container my-5">
     <div class="row justify-content-center">
       <div class="col-md-8">
         <div class="card shadow-sm">
           <div class="card-body">
-            <h4 class="card-title mb-3 text-center">Book an Event</h4>
+            <h4 class="card-title mb-3 text-center" id="form-title">Book an Event</h4>
 
-            <!-- {% if messages %}
-              {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                  {{ message }}
-                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-              {% endfor %}
-            {% endif %} -->
-
-            <form method="post" novalidate>
+            <form method="post" enctype="multipart/form-data" novalidate>
               {% csrf_token %}
+
+              <!-- Hidden booking type -->
+              <input type="hidden" name="booking_type" id="booking_type" value="venue">
 
               <!-- Event Name -->
               <div class="mb-3">
                 {{ form.name.label_tag }}
                 {{ form.name }}
-                {% for error in form.name.errors %}
-                  <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
+                {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
               </div>
 
               <!-- Location -->
               <div class="mb-3">
                 {{ form.location.label_tag }}
                 {{ form.location }}
-                {% for error in form.location.errors %}
-                  <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
+                {% for error in form.location.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
               </div>
 
-              <!-- Date, Start Time, End Time -->
-              <div class="row">
-                <div class="col-md-4 mb-3">
-                  {{ form.date.label_tag }}
-                  {{ form.date }}
-                  {% for error in form.date.errors %}
-                    <div class="text-danger small">{{ error }}</div>
-                  {% endfor %}
-                </div>
-                <div class="col-md-4 mb-3">
-                  {{ form.start_time.label_tag }}
-                  {{ form.start_time }}
-                  {% for error in form.start_time.errors %}
-                    <div class="text-danger small">{{ error }}</div>
-                  {% endfor %}
-                </div>
-                <div class="col-md-4 mb-3">
-                  {{ form.end_time.label_tag }}
-                  {{ form.end_time }}
-                  {% for error in form.end_time.errors %}
-                    <div class="text-danger small">{{ error }}</div>
-                  {% endfor %}
+              <!-- Timing Fields -->
+              <div id="time-fields">
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    {{ form.date.label_tag }}
+                    {{ form.date }}
+                    {% for error in form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    {{ form.start_time.label_tag }}
+                    {{ form.start_time }}
+                    {% for error in form.start_time.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    {{ form.end_time.label_tag }}
+                    {{ form.end_time }}
+                    {% for error in form.end_time.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                  </div>
                 </div>
               </div>
 
@@ -132,18 +102,32 @@
               <div class="mb-3">
                 {{ form.club.label_tag }}
                 {{ form.club }}
-                {% for error in form.club.errors %}
-                  <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
+                {% for error in form.club.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
               </div>
 
               <!-- Purpose -->
               <div class="mb-3">
                 {{ form.purpose.label_tag }}
                 {{ form.purpose }}
-                {% for error in form.purpose.errors %}
-                  <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
+                {% for error in form.purpose.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+              </div>
+
+              <!-- Event Description (Venue only) -->
+              <div class="mb-3" id="event-description">
+                <label for="event_desc" class="form-label">Event Description</label>
+                <textarea id="event_desc" name="event_description" class="form-control" rows="3" placeholder="Enter event details..."></textarea>
+              </div>
+
+              <!-- Faculty Incharge (Venue only) -->
+              <div class="mb-3" id="faculty-incharge">
+                <label for="faculty_incharge" class="form-label">Faculty In-charge Name</label>
+                <input type="text" id="faculty_incharge" name="faculty_incharge" class="form-control" placeholder="Enter faculty name">
+              </div>
+
+              <!-- MOU Upload (Stall only) -->
+              <div class="mb-3" id="mou-upload" style="display: none;">
+                <label for="mou_file" class="form-label">MOU Document (PDF or DOC)</label>
+                <input type="file" id="mou_file" name="mou_file" class="form-control" accept=".pdf,.doc,.docx">
               </div>
 
               <button type="submit" class="btn btn-primary w-100">Submit</button>
@@ -154,48 +138,83 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- POPUP -->
+  <div class="modal fade" id="bookingTypeModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center">
+        <div class="modal-header">
+          <h5 class="modal-title w-100">Select Booking Type</h5>
+        </div>
+        <div class="modal-body">
+          <p>Please choose what you want to book:</p>
+          <div class="d-flex justify-content-around mt-4">
+            <button id="bookVenueBtn" class="btn btn-primary px-4 py-2"><i class="fa-solid fa-building me-2"></i>Book Venue</button>
+            <button id="bookStallBtn" class="btn btn-success px-4 py-2"><i class="fa-solid fa-store me-2"></i>Book Stall</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <!-- Script to read URL parameters and pre-fill form fields -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      // Get URL parameters
+      const modal = new bootstrap.Modal(document.getElementById('bookingTypeModal'));
+      const timeFields = document.getElementById('time-fields');
+      const title = document.getElementById('form-title');
+      const bookingType = document.getElementById('booking_type');
+
+      const eventDesc = document.getElementById('event-description');
+      const facultyField = document.getElementById('faculty-incharge');
+      const mouUpload = document.getElementById('mou-upload');
+
+      // Show popup immediately
+      modal.show();
+
+      // Venue Booking
+      document.getElementById('bookVenueBtn').addEventListener('click', () => {
+        bookingType.value = 'venue';
+        title.textContent = 'Book Venue';
+        timeFields.style.display = 'block';
+        eventDesc.style.display = 'block';
+        facultyField.style.display = 'block';
+        mouUpload.style.display = 'none';
+        modal.hide();
+      });
+
+      // Stall Booking
+      document.getElementById('bookStallBtn').addEventListener('click', () => {
+        bookingType.value = 'stall';
+        title.textContent = 'Book Stall';
+        timeFields.style.display = 'none';
+        eventDesc.style.display = 'none';
+        facultyField.style.display = 'none';
+        mouUpload.style.display = 'block';
+        modal.hide();
+      });
+
+      // Prefill fields if coming from URL
       const urlParams = new URLSearchParams(window.location.search);
-      
-      // Get the form fields using their anticipated Django ID
       const dateField = document.getElementById('id_date');
-      const timeField = document.getElementById('id_start_time'); // Assuming 'time' param is for start_time
+      const timeField = document.getElementById('id_start_time');
       const locationField = document.getElementById('id_location');
 
-      // Function to set the value if the parameter exists
       const prefillField = (field, paramName) => {
         const paramValue = urlParams.get(paramName);
-        if (field && paramValue) {
-          field.value = paramValue;
-          // Optionally disable or mark as read-only to prevent user change
-          // field.readOnly = true; 
-        }
+        if (field && paramValue) field.value = paramValue;
       };
 
-      // Prefill fields
       prefillField(dateField, 'date');
       prefillField(timeField, 'time');
-      
-      // Location requires special handling if it's a <select> element (dropdown)
+
       if (locationField && urlParams.get('location')) {
         const locationValue = urlParams.get('location');
-        // If it's a dropdown, try to find the option by value
         const option = Array.from(locationField.options).find(opt => opt.text.trim() === locationValue.trim());
-        
-        if (option) {
-          locationField.value = option.value;
-        } else {
-          // If it's a text input, just set the value
-          locationField.value = locationValue;
-        }
+        if (option) locationField.value = option.value;
+        else locationField.value = locationValue;
       }
     });
   </script>
-  
+
 </body>
 </html>

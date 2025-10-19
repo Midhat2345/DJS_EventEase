@@ -3,143 +3,189 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DJSCE EventEase</title>
+
+  <!-- Bootstrap & FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 
+  <!-- FullCalendar -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
   <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, sans-serif;
-      background-color: #f5f7fa;
-      padding: 20px;
-    }
-    h2 {
-      text-align: center;
-      margin-bottom: 25px;
-      color: #333;
-    }
-    .table-container {
-      overflow-x: auto;
-      border-radius: 0.75rem;
-      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      background-color: white;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 10px;
-      text-align: center;
-      min-width: 100px;
-    }
-    th {
-      background-color: #405ce8;
-      color: white;
-      position: sticky;
-      padding: 15px 0;
-      top: 0;
-    }
-    .location-col {
-      background-color: #f0f0f0;
-      font-weight: bold;
-      position: sticky;
-      left: 0;
-      z-index: 1;
-      color: #333;
-    }
-    .vacant {
-      background-color: #e7f9ed;  /* light green */
-      color: #333;
-    }
-    .booked {
-      background-color: #ffcccc;  /* light red */
-      color: #333;
-      font-weight: 500;
-    }
-    a.back-btn {
-      display: inline-block;
-      margin-bottom: 15px;
-      text-decoration: none;
-      background-color: #405ce8;
-      color: white;
-      padding: 8px 14px;
-      border-radius: 6px;
-    }
+    body { background-color: #f7f9fc; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    #calendar { background: #ffffff; border-radius: 15px; padding: 25px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+    .fc-daygrid-day-number { text-decoration: none !important; color: #405ce8 !important; font-weight: 600; font-size: 0.95rem; padding: 10px; }
+    .fc-daygrid-day-number:hover { text-decoration: none !important; }
+    .fc-col-header-cell-cushion { text-decoration: none !important; color: #405ce8 !important; }
+
+    .fc .fc-button-primary { background-color: #405ce8 !important; border: none !important; border-radius: 8px !important; padding: 8px 16px !important; font-weight: 500 !important; color: white !important; }
+    .fc .fc-button-primary:hover { background-color: #2e4eea !important; cursor: pointer; box-shadow: 0 4px 8px #7d93ff; }
+
+    /* Events/Stalls table colors */
+    .table-container { overflow-x: auto; border-radius: 0.75rem; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15); margin-bottom: 2rem; }
+    table { border-collapse: collapse; width: 100%; background-color: white; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; min-width: 100px; }
+    th { background-color: #405ce8; color: white; position: sticky; top: 0; padding: 15px 0; }
+    .location-col { background-color: #f0f0f0; font-weight: bold; position: sticky; left: 0; z-index: 1; color: #333; }
+    .vacant { background-color: #e7f9ed; color: #333; }
+    .booked { background-color: #ffcccc; color: #333; font-weight: 500; }
   </style>
 </head>
+
 <body>
-  <a href="{% url 'index' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none zephyr-primary-text mb-4">
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
-      <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
-    </svg>
-    <span>Back to Calendar</span>
-  </a>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg bg-primary px-3 sticky-top" data-bs-theme="dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="{% url 'index' %}">
+        <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
+        <span style="color: #ffffff;">DJSCE EventEase</span>
+      </a>
+      {% if is_superuser %}
+      <span style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">
+        <i class="fas fa-crown"></i> ADMIN
+      </span>
+      {% endif %}
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse show" id="navbarColor01">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link active" href="{% url 'index' %}">All Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">My Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'book_event' %}">Book Venue</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+        </ul>
+        <form class="d-flex" method="get" action="{% url 'index' %}">
+          <input class="form-control me-sm-2" type="search" name="q" placeholder="Search by date (YYYY-MM-DD)" value="{{ request.GET.q }}">
+          <button class="btn btn-secondary my-2 my-sm-0" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
 
-  <header class="text-center mb-5 bg-white p-4 rounded-3 shadow-sm">
-    <h1 class="fs-4 fw-bold text-dark mb-0">
-      Schedule View: <span class="zephyr-primary-text">{{ date }}</span>
-    </h1>
-  </header>
+  <div class="container my-5">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
 
-  <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col" class="location-col">Location/</br>Time</th>
-          {% for time in time_slots %}
-            <th>{{ time }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for location in locations %}
-          <tr>
-            <td class="location-col">{{ location }}</td>
-            {% for time in time_slots %}
-              {% with key=location|add:"_"|add:time %}
-                {% with booking=booked_map|get_item:key %}
-                  {% if booking.booked %}
-                    <td class="booked">
-                      <button type="button"
-                        class="btn btn-link d-block w-100 h-100 text-decoration-none p-0 text-black fw-bold"
-                        data-bs-toggle="modal"
-                        data-bs-target="#eventDetailModal"
-                        data-event-id="{{ booking.id }}"
-                        data-event-name="{{ booking.name }}"
-                        data-event-date="{{ date }}"
-                        data-event-time="{{ time }}"
-                        data-event-location="{{ location }}"
-                        data-event-description="{{ booking.description|default:'No description provided.' }}">
+    <!-- Calendar Section -->
+    <div id="calendar"></div>
+
+    <!-- Tabs for Events and Stalls -->
+    <ul class="nav nav-tabs my-4" id="viewTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="events-tab" data-bs-toggle="tab" data-bs-target="#events" type="button">Events</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="stalls-tab" data-bs-toggle="tab" data-bs-target="#stalls" type="button">Stalls</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Events Tab -->
+      <div class="tab-pane fade show active" id="events" role="tabpanel">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th class="location-col">Location/<br>Time</th>
+                {% for time in time_slots %}
+                  <th>{{ time }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for location in locations %}
+              <tr>
+                <td class="location-col">{{ location }}</td>
+                {% for time in time_slots %}
+                  {% with key=location|add:"_"|add:time %}
+                  {% with booking=booked_map|get_item:key %}
+                    {% if booking.booked %}
+                      <td class="booked">
+                        <button type="button" class="btn btn-link d-block w-100 h-100 p-0 text-black fw-bold"
+                          data-bs-toggle="modal" data-bs-target="#eventDetailModal"
+                          data-event-id="{{ booking.id }}"
+                          data-event-name="{{ booking.name }}"
+                          data-event-date="{{ date }}"
+                          data-event-time="{{ time }}"
+                          data-event-location="{{ location }}"
+                          data-event-description="{{ booking.description|default:'No description provided.' }}">
+                          {{ booking.name }}
+                        </button>
+                      </td>
+                    {% else %}
+                      <td class="vacant py-3">
+                        Vacant
+                      </td>
+                    {% endif %}
+                  {% endwith %}
+                  {% endwith %}
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stalls Tab (same style as events) -->
+      <div class="tab-pane fade" id="stalls" role="tabpanel">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th class="location-col">Location/<br>Time</th>
+                {% for time in time_slots %}
+                  <th>{{ time }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for location in stall_locations %}
+              <tr>
+                <td class="location-col">{{ location }}</td>
+                {% for time in time_slots %}
+                  {% with key=location|add:"_"|add:time %}
+                  {% with booking=stalled_map|get_item:key %}
+                    {% if booking.booked %}
+                      <td class="booked">
                         {{ booking.name }}
-                      </button>
-                    </td>
-                  {% else %}
-                    <td class="vacant py-3">
-                      <a href="{% url 'book_event' %}?date={{ date|urlencode }}&time={{ time|urlencode }}&location={{ location|urlencode }}"
-                        class="text-decoration-none text-black">Vacant</a>
-                    </td>
-                  {% endif %}
-                {% endwith %}
-              {% endwith %}
-            {% endfor %}
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+                      </td>
+                    {% else %}
+                      <td class="vacant py-3">
+                        Vacant
+                      </td>
+                    {% endif %}
+                  {% endwith %}
+                  {% endwith %}
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Modal with Edit & Delete buttons -->
-  <div class="modal fade" id="eventDetailModal" tabindex="-1" aria-labelledby="eventDetailModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+  <!-- Event Detail Modal -->
+  <div class="modal fade" id="eventDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="eventDetailModalLabel">Event Details</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h5 class="modal-title">Event Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
           <p><strong>Name:</strong> <span id="modalEventName"></span></p>
@@ -147,49 +193,55 @@
           <p><strong>Time:</strong> <span id="modalEventTime"></span></p>
           <p><strong>Location:</strong> <span id="modalEventLocation"></span></p>
           <p><strong>Description:</strong> <span id="modalEventDescription"></span></p>
-          <hr>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          {% if request.user.is_superuser %}
           <a href="#" id="modalEditButton" class="btn btn-primary">Edit</a>
           <a href="#" id="modalDeleteButton" class="btn btn-danger">Delete</a>
+          {% endif %}
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Bootstrap 5 JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const eventDetailModal = document.getElementById('eventDetailModal');
-
-    if (eventDetailModal) {
-        eventDetailModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget; // Button that triggered modal
-            const eventId = button.getAttribute('data-event-id'); // <-- use this
-
-            // Fill modal text
-            document.getElementById('modalEventName').textContent = button.getAttribute('data-event-name');
-            document.getElementById('modalEventDate').textContent = button.getAttribute('data-event-date');
-            document.getElementById('modalEventTime').textContent = button.getAttribute('data-event-time');
-            document.getElementById('modalEventLocation').textContent = button.getAttribute('data-event-location');
-            document.getElementById('modalEventDescription').textContent = button.getAttribute('data-event-description');
-
-            document.getElementById('modalEditButton').setAttribute('href', `/edit-event/${eventId}/`);
-            const deleteBtn = document.getElementById('modalDeleteButton');
-            deleteBtn.setAttribute('href', `/delete-event/${eventId}/`);
-
-            // Confirm delete
-            deleteBtn.onclick = function(e) {
-                if (!confirm('Are you sure you want to delete this event?')) {
-                    e.preventDefault();
-                }
-            };
+    document.addEventListener('DOMContentLoaded', function() {
+      const calendarEl = document.getElementById('calendar');
+      if (calendarEl) {
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+          initialView: 'dayGridMonth',
+          height: 400,
+          headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth' },
+          dateClick: function(info) {
+            const url = "{% url 'day_view' '2025-01-01' %}".replace("2025-01-01", info.dateStr);
+            window.location.href = url;
+          }
         });
-    }
-});
+        calendar.render();
+      }
+
+      const eventDetailModal = document.getElementById('eventDetailModal');
+      if(eventDetailModal){
+        eventDetailModal.addEventListener('show.bs.modal', function(event){
+          const button = event.relatedTarget;
+          const eventId = button.getAttribute('data-event-id');
+          document.getElementById('modalEventName').textContent = button.getAttribute('data-event-name');
+          document.getElementById('modalEventDate').textContent = button.getAttribute('data-event-date');
+          document.getElementById('modalEventTime').textContent = button.getAttribute('data-event-time');
+          document.getElementById('modalEventLocation').textContent = button.getAttribute('data-event-location');
+          document.getElementById('modalEventDescription').textContent = button.getAttribute('data-event-description');
+          const editBtn = document.getElementById('modalEditButton');
+          const deleteBtn = document.getElementById('modalDeleteButton');
+          editBtn.setAttribute('href', `/edit-event/${eventId}/`);
+          deleteBtn.setAttribute('href', `/delete-event/${eventId}/`);
+          deleteBtn.onclick = function(e){
+            if(!confirm('Are you sure you want to delete this event?')) e.preventDefault();
+          };
+        });
+      }
+    });
   </script>
 </body>
 </html>

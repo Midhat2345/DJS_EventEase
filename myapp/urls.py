@@ -13,5 +13,4 @@ urlpatterns= [
     path("events-json/", views.event_data, name="events_json"),
     path("events/day/<str:date_str>/", views.day_view, name="day_view"),
     path('calendar/', views.calendar_view, name='calendar_view'), 
-
 ]

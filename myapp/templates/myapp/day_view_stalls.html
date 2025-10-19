@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stall View - {{ date }}</title>
+<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; padding: 20px; background: #f5f7fa; }
+    h2 { text-align:center; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border:1px solid #ddd; padding: 10px; text-align: center; }
+    th { background: #405ce8; color:white; }
+    .location-col { font-weight:bold; background: #f0f0f0; }
+    .booked { background: #ffcccc; }
+    .vacant { background: #e7f9ed; }
+</style>
+</head>
+<body>
+
+<h2>Stall Bookings for {{ date }}</h2>
+<table>
+  <thead>
+    <tr>
+      <th class="location-col">Location</th>
+      <th>Purpose / MOU</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for location in locations %}
+    <tr>
+      <td class="location-col">{{ location }}</td>
+      <td>
+        {% for stall in stall_map.location %}
+          {{ stall.purpose }} {% if stall.mou %}- <a href="{{ stall.mou.url }}">MOU</a>{% endif %}<br>
+        {% empty %}
+          Vacant
+        {% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<a href="{% url 'index' %}" class="btn btn-primary mt-3">Back</a>
+
+</body>
+</html>
