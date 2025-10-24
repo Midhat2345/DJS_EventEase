@@ -12,41 +12,31 @@
   <nav class="navbar navbar-expand-lg bg-primary px-3" data-bs-theme="dark">
     <div class="container-fluid">
       <a class="navbar-brand" href="{% url 'index' %}">
-        <!-- <i class="fa-regular fa-calendar" style="color: #ffffff;"></i> Event Ease -->
-          <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
-         <span style="color: #ffffff;">DJSCE EventEase</span>
+        <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
+        <span style="color: #ffffff;">DJSCE EventEase</span>
       </a>
-        {% if is_superuser %}
+      {% if is_superuser %}
       <span style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">
         <i class="fas fa-crown"></i> ADMIN
       </span>
       {% endif %}
-
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="true" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
+        <span class="navbar-toggler-icon"></span>
       </button>
 
       <div class="collapse navbar-collapse show" id="navbarColor01">
         <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'index' %}">All Events</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" href="{% url 'profile' %}">My Events</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'book_event' %}">Book Venue</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
-          </li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">All Events</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{% url 'profile' %}">My Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'book_event' %}">Book Venue</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
         </ul>
       </div>
     </div>
   </nav>
 
   <div class="container my-5">
-    <h3 class="mb-4 text-center">Welcome, {{ user.username }}!</h3>
+    <!-- <h3 class="mb-4 text-center">Welcome, {{ user.username }}!</h3> -->
 
     {% if messages %}
       {% for message in messages %}
@@ -59,50 +49,110 @@
 
     <div class="card shadow-sm">
       <div class="card-body">
-        <h4 class="card-title mb-3 text-center">My Booked Events</h4>
-        <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-          <thead class="table-light">
-            <tr>
-              <th>Name</th>
-              <th>Location</th>
-              <th>Date</th>
-              <th>Start Time</th>
-              <th>End Time</th>
-              <th>Club</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% if my_events %}
-              {% for event in my_events %}
-              <tr>
-                <td>{{ event.name }}</td>
-                <td>{{ event.location }}</td>
-                <td>{{ event.date }}</td>
-                <td>{{ event.start_time }}</td>
-                <td>{{ event.end_time }}</td>
-                <td>{{ event.club }}</td>
-                <td class="text-center">
-                  <a href="{% url 'edit_event' event.id %}" class="my-1 btn btn-sm btn-warning">
-                    <i class="fa fa-edit"></i>
-                  </a>
-                  <a href="{% url 'delete_event' event.id %}" onclick="return confirm('Are you sure you want to delete this event?');" class="my-1 btn btn-sm btn-danger">
-                    <i class="fa fa-trash"></i>
-                  </a>
-                </td>
-              </tr>
-              {% endfor %}
-            {% else %}
-              <tr>
-                <td colspan="7" class="text-center text-muted">
-                  You haven’t booked any events yet.
-                </td>
-              </tr>
-            {% endif %}
-          </tbody>
-        </table>
-        </div>
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3" id="profileTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="events-tab" data-bs-toggle="tab" data-bs-target="#events" type="button" role="tab">
+              My Events
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="stalls-tab" data-bs-toggle="tab" data-bs-target="#stalls" type="button" role="tab">
+              My Stalls
+            </button>
+          </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="profileTabsContent">
+
+          <!-- My Events Table -->
+          <div class="tab-pane fade show active" id="events" role="tabpanel">
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Date</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Club</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if my_events %}
+                    {% for event in my_events %}
+                    <tr>
+                      <td>{{ event.name }}</td>
+                      <td>{{ event.location }}</td>
+                      <td>{{ event.date }}</td>
+                      <td>{{ event.start_time }}</td>
+                      <td>{{ event.end_time }}</td>
+                      <td>{{ event.club }}</td>
+                      <td class="text-center">
+                        <a href="{% url 'edit_event' event.id %}" class="my-1 btn btn-sm btn-warning"><i class="fa fa-edit"></i></a>
+                        <a href="{% url 'delete_event' event.id %}" onclick="return confirm('Are you sure you want to delete this event?');" class="my-1 btn btn-sm btn-danger"><i class="fa fa-trash"></i></a>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr>
+                      <td colspan="7" class="text-center text-muted">You haven’t booked any events yet.</td>
+                    </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- My Stalls Table -->
+          <div class="tab-pane fade" id="stalls" role="tabpanel">
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Date</th>
+                    <th>Club</th>
+                    <th>MOU</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if my_stalls %}
+                    {% for stall in my_stalls %}
+                    <tr>
+                      <td>{{ stall.name }}</td>
+                      <td>{{ stall.location }}</td>
+                      <td>{{ stall.date }}</td>
+                      <td>{{ stall.club }}</td>
+                      <td>
+                        {% if stall.mou_pdf %}
+                          <a href="{{ stall.mou_pdf.url }}" target="_blank">View MOU</a>
+                        {% else %}
+                          <span class="text-muted">Not uploaded</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-center">
+                        <a href="{% url 'edit_stall' stall.id %}" class="my-1 btn btn-sm btn-warning"><i class="fa fa-edit"></i></a>
+                        <a href="{% url 'delete_stall' stall.id %}" onclick="return confirm('Are you sure you want to delete this stall?');" class="my-1 btn btn-sm btn-danger"><i class="fa fa-trash"></i></a>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr>
+                      <td colspan="6" class="text-center text-muted">You haven’t booked any stalls yet.</td>
+                    </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div> <!-- end tab-content -->
       </div>
     </div>
   </div>

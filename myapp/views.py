@@ -127,8 +127,10 @@ def calendar_view(request):
 @login_required
 def profile(request):
     my_events = Event.objects.filter(user=request.user).order_by('date', 'start_time')
+    my_stalls = Stall.objects.filter(user=request.user).order_by('date')
     return render(request, "myapp/profile.html", {
         "my_events": my_events,
+        "my_stalls": my_stalls,
         "user": request.user,
         "is_superuser": request.user.is_superuser,
     })
@@ -233,7 +235,17 @@ def edit_stall(request, stall_id):
     if request.method == "POST":
         form = StallForm(request.POST, request.FILES, instance=stall)
         if form.is_valid():
-            form.save()
+            updated_stall = form.save(commit=False)
+
+            # If a new MOU is uploaded → replace it
+            if 'mou' in request.FILES:
+                if stall.mou and stall.mou.name != request.FILES['mou'].name:
+                    stall.mou.delete(save=False)  # delete old file from storage
+                updated_stall.mou = request.FILES['mou']
+
+            # If no new file → keep existing one
+            updated_stall.save()
+
             messages.success(request, f"Stall '{form.cleaned_data['name']}' updated successfully!")
             return redirect('index') if request.user.is_superuser else redirect('profile')
         else:
@@ -330,6 +342,10 @@ def book_event(request):
                 else:
                     stall = form.save(commit=False)
                     stall.user = request.user
+
+                    if 'mou_pdf' in request.FILES:
+                        stall.mou= request.FILES['mou_pdf']
+
                     stall.save()
                     messages.success(request, "✅ Stall booked successfully!")
                     return redirect('index')
