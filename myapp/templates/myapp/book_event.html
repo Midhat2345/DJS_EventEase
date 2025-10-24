@@ -9,7 +9,7 @@
 </head>
 <body>
 <div class="container my-5">
-  <h2 class="text-center mb-4">Book Venue / Stall</h2>
+  <h2 id="bookingHeading" class="text-center mb-4">Book Venue / Stall</h2>
 
   {% if messages %}
     {% for message in messages %}
@@ -42,7 +42,7 @@
 
     <div class="mb-3">
       <label class="form-label">Location</label>
-      <select name="location" class="form-select" required>
+      <select name="location" id="venueLocation" class="form-select" required>
         <option value="">Select Location</option>
         {% for loc in venue_locations %}
           <option value="{{ loc }}">{{ loc }}</option>
@@ -52,17 +52,17 @@
 
     <div class="mb-3">
       <label class="form-label">Date</label>
-      <input type="date" name="date" class="form-control" required>
+      <input type="date" name="date" id="venueDate" class="form-control" required>
     </div>
 
     <div class="mb-3">
       <label class="form-label">Start Time</label>
-      <input type="time" name="start_time" class="form-control" required>
+      <input type="time" name="start_time" id="venueStartTime" class="form-control" required>
     </div>
 
     <div class="mb-3">
       <label class="form-label">End Time</label>
-      <input type="time" name="end_time" class="form-control" required>
+      <input type="time" name="end_time" id="venueEndTime" class="form-control" required>
     </div>
 
     <div class="mb-3">
@@ -80,7 +80,10 @@
       <input type="text" name="faculty_incharge" class="form-control" required>
     </div>
 
-    <button class="btn btn-primary w-100">Book Venue</button>
+    <div class="d-flex justify-content-center gap-3 mt-5">
+    <button class="btn btn-success btn-custom">Book Venue</button>
+    <a href="{% url 'index' %}" class="btn btn-secondary btn-custom">Cancel</a>
+    </div>
   </form>
 
   <!-- STALL FORM -->
@@ -95,7 +98,7 @@
 
     <div class="mb-3">
       <label class="form-label">Location</label>
-      <select name="location" class="form-select" required>
+      <select name="location" id="stallLocation" class="form-select" required>
         <option value="">Select Location</option>
         {% for loc in stall_locations %}
           <option value="{{ loc }}">{{ loc }}</option>
@@ -105,7 +108,7 @@
 
     <div class="mb-3">
       <label class="form-label">Date</label>
-      <input type="date" name="date" class="form-control" required>
+      <input type="date" name="date" id="stallDate" class="form-control" required>
     </div>
 
     <div class="mb-3">
@@ -118,7 +121,10 @@
       <input type="file" name="mou_pdf" accept=".pdf" class="form-control" required>
     </div>
 
-    <button class="btn btn-success w-100">Book Stall</button>
+    <div class="d-flex justify-content-center gap-3 mt-5">
+    <button class="btn btn-success">Book Stall</button>
+    <a href="{% url 'index' %}" class="btn btn-secondary">Cancel</a>
+    </div>
   </form>
 </div>
 
@@ -126,35 +132,85 @@
 <script>
   
   document.addEventListener("DOMContentLoaded", function () {
-    {% if messages %}
-      {% for message in messages %}
-        {% if message.tags == 'error' %}
-          {% if request.session.open_modal == 'stall' %}
-            var stallModal = new bootstrap.Modal(document.getElementById('stallModal'));
-            stallModal.show();
-          {% elif request.session.open_modal == 'venue' %}
-            var venueModal = new bootstrap.Modal(document.getElementById('venueModal'));
-            venueModal.show();
-          {% endif %}
-        {% endif %}
-      {% endfor %}
-    {% endif %}
-  });
+  const params = new URLSearchParams(window.location.search);
+  const bookingType = params.get("type");
+  let location = params.get("location");
+  let date = params.get("date");
+  let time = params.get("time");
+  
+ // --- Date is already YYYY-MM-DD from day_view.html, no conversion needed ---
+  let startTime = "";
+  let endTime = "";
 
-const modal = new bootstrap.Modal(document.getElementById('bookingTypeModal'));
-modal.show();
+  if (time) {
+    startTime = time.trim();
 
-document.getElementById('venueBtn').onclick = () => {
-  document.getElementById('venueForm').style.display = 'block';
-  document.getElementById('stallForm').style.display = 'none';
-  modal.hide();
-};
-document.getElementById('stallBtn').onclick = () => {
-  document.getElementById('stallForm').style.display = 'block';
-  document.getElementById('venueForm').style.display = 'none';
-  modal.hide();
-};
+    // If end time is not sent, add 1 hour to startTime
+    const [hours, minutes] = startTime.split(':').map(Number);
+    const endDate = new Date();
+    endDate.setHours(hours + 1, minutes); // add 1 hour
+    const endHours = endDate.getHours().toString().padStart(2, '0');
+    const endMinutes = endDate.getMinutes().toString().padStart(2, '0');
+    endTime = `${endHours}:${endMinutes}`;
+  }
 
+  const modalEl = document.getElementById('bookingTypeModal');
+  const modal = new bootstrap.Modal(modalEl);
+  
+  const heading = document.getElementById('bookingHeading');
+
+  if (bookingType === "venue" || bookingType === "stall") {
+    // Hide modal if redirected from day_view
+    modalEl.remove();
+
+    if (bookingType === "venue") {
+      // Show venue form
+      heading.textContent = "Book Event"; // change heading
+      document.getElementById('venueForm').style.display = 'block';
+      document.getElementById('stallForm').style.display = 'none';
+
+      // Prefill fields
+      if (location) document.getElementById('venueLocation').value = location;
+      if (date) document.getElementById('venueDate').value = date;
+      if (startTime) document.getElementById('venueStartTime').value = startTime;
+      if (endTime) document.getElementById('venueEndTime').value = endTime;
+    } 
+    else if (bookingType === "stall") {
+      // Show stall form
+      heading.textContent = "Book Stall"; // change heading
+      document.getElementById('stallForm').style.display = 'block';
+      document.getElementById('venueForm').style.display = 'none';
+
+      // Prefill fields
+      if (location) document.getElementById('stallLocation').value = location;
+      if (date) document.getElementById('stallDate').value = date;
+    }
+  } 
+  else {
+    // Show modal normally if not redirected
+    modal.show();
+  }
+
+  // Modal button handlers (manual selection)
+  const venueBtn = document.getElementById('venueBtn');
+  const stallBtn = document.getElementById('stallBtn');
+
+  if (venueBtn) {
+    venueBtn.onclick = () => {
+      document.getElementById('venueForm').style.display = 'block';
+      document.getElementById('stallForm').style.display = 'none';
+      modal.hide();
+    };
+  }
+
+  if (stallBtn) {
+    stallBtn.onclick = () => {
+      document.getElementById('stallForm').style.display = 'block';
+      document.getElementById('venueForm').style.display = 'none';
+      modal.hide();
+    };
+  }
+});
 
 </script>
 </body>

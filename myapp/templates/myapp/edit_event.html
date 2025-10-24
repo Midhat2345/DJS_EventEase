@@ -3,15 +3,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Edit {{ is_stall|yesno:"Stall,Event" }}</title>
+  <title>Edit Event</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .card {
+      border-radius: 12px;
+    }
+    .btn-custom {
+      min-width: 150px;
+    }
+  </style>
 </head>
 <body>
 <div class="container my-5">
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <h4 class="mb-4">Edit {{ is_stall|yesno:"Stall,Event" }} - <span class="text-primary">{{ event.name }}</span></h4>
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+      <h3 class="text-center mb-4 fw-bold">
+        Edit Event – <span class="text-primary">{{ event.name }}</span>
+      </h3>
 
       {% if form.non_field_errors %}
         <div class="alert alert-danger" role="alert">
@@ -24,88 +37,80 @@
       <form method="post">
         {% csrf_token %}
 
-        <!-- Event/Stall Name (readonly) -->
+        <!-- Readonly Name -->
         <div class="mb-3">
           <label class="form-label">Name</label>
           <input type="text" class="form-control" value="{{ event.name }}" disabled>
           <input type="hidden" name="name" value="{{ event.name }}">
         </div>
 
-        {% if not is_stall %}
-        <!-- Venue-specific fields -->
+        <!-- Location (Select Dropdown) -->
         <div class="mb-3">
-          {{ form.location.label_tag }}
-          {{ form.location }}
-          {% for error in form.location.errors %}
-            <div class="text-danger small">{{ error }}</div>
-          {% endfor %}
-        </div>
+      <label class="form-label">Location</label>
+      <select name="location" class="form-select" required>
+        <option value="">Select Location</option>
+        {% for loc in venue_locations %}
+          <option value="{{ loc }}" {% if loc == event.location %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </div>
 
+        <!-- Date -->
         <div class="mb-3">
-          {{ form.date.label_tag }}
-          {{ form.date }}
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control" value="{{date_prefill|default:event.date }}"  name="date"  >
           {% for error in form.date.errors %}
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div>
 
+        <!-- Start and End Time -->
         <div class="row">
           <div class="col-md-6 mb-3">
-            {{ form.start_time.label_tag }}
-            {{ form.start_time }}
+            <label class="form-label">Start Time</label>
+            <input type="time" class="form-control" value="{{ start_time_prefill|default:event.start_time }}"  name="start_time"  >
             {% for error in form.start_time.errors %}
               <div class="text-danger small">{{ error }}</div>
             {% endfor %}
           </div>
           <div class="col-md-6 mb-3">
-            {{ form.end_time.label_tag }}
-            {{ form.end_time }}
+            <label class="form-label ">End Time</label>
+            <input type="time" class="form-control" value="{{ end_time_prefill|default:event.end_time }}"  name="end_time"  >
+            <!-- {{ form.end_time }} -->
             {% for error in form.end_time.errors %}
               <div class="text-danger small">{{ error }}</div>
             {% endfor %}
           </div>
         </div>
 
+        <!-- Club Name -->
         <div class="mb-3">
-          {{ form.club.label_tag }}
-          {{ form.club }}
+          <label class="form-label fw-semibold">Club</label>
+            <input type="text" class="form-control" value="{{ event.club }}"  name="club"  >
           {% for error in form.club.errors %}
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div>
 
+        <!-- Purpose -->
         <div class="mb-3">
-          {{ form.purpose.label_tag }}
-          {{ form.purpose }}
+          <label class="form-label fw-semibold">Purpose</label>
+            <input type="text" class="form-control" value="{{ event.purpose }}"  name="purpose"  >
           {% for error in form.purpose.errors %}
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div>
-        {% else %}
-        <!-- Stall-specific fields -->
-        <div class="mb-3">
-          {{ form.stall_type.label_tag }}
-          {{ form.stall_type }}
-          {% for error in form.stall_type.errors %}
-            <div class="text-danger small">{{ error }}</div>
-          {% endfor %}
-        </div>
 
-        <div class="mb-3">
-          {{ form.date.label_tag }}
-          {{ form.date }}
-          {% for error in form.date.errors %}
-            <div class="text-danger small">{{ error }}</div>
-          {% endfor %}
+        <!-- Buttons -->
+        <div class="d-flex justify-content-center gap-3 mt-4">
+          <button type="submit" class="btn btn-success btn-custom">Save Changes</button>
+          <a href="{% url 'index' %}" class="btn btn-secondary btn-custom">Cancel</a>
         </div>
-        {% endif %}
-
-        <button type="submit" class="btn btn-success">Save Changes</button>
-        <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
       </form>
     </div>
   </div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

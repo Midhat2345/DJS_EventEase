@@ -72,7 +72,8 @@ def day_view(request, date_str):
                 'booked': True,
                 'id': event.id,
                 'name': event.name,
-                'description': getattr(event, 'description', '')
+                'club': event.club,
+                'purpose': event.purpose
             })
 
     stalls = Stall.objects.filter(date=date_obj) if date_obj else []
@@ -81,17 +82,24 @@ def day_view(request, date_str):
         'Lobby_4th_Floor', 'Lobby_5th_Floor', 'Lobby_6th_Floor'
     ]
 
-    stalled_map = {}
+    # Map keys directly to the location and booked status for template
+    stalls_status = []
     for loc in stall_locations:
-        for slot in time_slots:
-            stalled_map[f"{loc}_{slot}"] = type('obj', (object,), {'booked': False})
+        stall_obj = Stall.objects.filter(date=date_obj, location=loc).first()
+        if stall_obj:
+            stalls_status.append({
+                'location': loc,
+                'booked': True,
+                'id': stall_obj.id,
+                'name': stall_obj.name,
+                'club': stall_obj.club
+            })
+        else:
+            stalls_status.append({
+                'location': loc,
+                'booked': False
+            })
 
-    for stall in stalls:
-        key = f"{stall.location}_{time_slots[0]}"
-        stalled_map[key] = type('obj', (object,), {
-            'booked': True,
-            'name': stall.name
-        })
 
     context = {
         "date": date_obj,
@@ -99,7 +107,7 @@ def day_view(request, date_str):
         "locations": event_locations,
         "stall_locations": stall_locations,
         "booked_map": booked_map,
-        "stalled_map": stalled_map,
+        "stalls_status": stalls_status,
         "is_superuser": request.user.is_superuser
     }
 
@@ -131,6 +139,8 @@ def profile(request):
 # -----------------------------
 @login_required
 def edit_event(request, event_id):
+    venue_locations = ["Canteen", "Library_Seminar_Hall", "Conference_Room", "Seminar_Hall"]
+
     if request.user.is_superuser:
         event = get_object_or_404(Event, id=event_id)
     else:
@@ -142,10 +152,58 @@ def edit_event(request, event_id):
             form.save()
             messages.success(request, f"Event '{form.cleaned_data['name']}' updated successfully!")
             return redirect('index') if request.user.is_superuser else redirect('profile')
+        else:
+            messages.error(request, 'Please correct the errors in the event form.')
     else:
         form = EventForm(instance=event)
 
-    return render(request, "myapp/edit_event.html", {"form": form, "event": event})
+    # Prefill values from GET params (if present). Otherwise use event fields.
+    date_prefill = request.GET.get('date')
+    time_prefill = request.GET.get('time')  # expected like "10:00" or "10:00-11:00"
+    start_time_prefill = None
+    end_time_prefill = None
+
+    if date_prefill:
+        # keep as string "YYYY-MM-DD" for template value attribute
+        try:
+            # validate & normalize
+            _ = datetime.strptime(date_prefill, "%Y-%m-%d").date()
+        except Exception:
+            date_prefill = None
+
+    if time_prefill:
+        # handle "HH:MM" or "HH:MM-HH:MM"
+        if '-' in time_prefill:
+            s, e = time_prefill.split('-', 1)
+            start_time_prefill = s.strip()
+            end_time_prefill = e.strip()
+        else:
+            # only start time present -> compute end time = start + 1 hour
+            try:
+                h, m = map(int, time_prefill.split(':'))
+                start_dt = datetime(2000, 1, 1, h, m)
+                end_dt = start_dt + timedelta(hours=1)
+                start_time_prefill = f"{start_dt.hour:02d}:{start_dt.minute:02d}"
+                end_time_prefill = f"{end_dt.hour:02d}:{end_dt.minute:02d}"
+            except Exception:
+                start_time_prefill = None
+                end_time_prefill = None
+
+    # If GET params not provided, fallback to event values (format time/date for input)
+    if not date_prefill:
+        date_prefill = event.date.isoformat() if event.date else ''
+    if not start_time_prefill:
+        start_time_prefill = event.start_time.strftime("%H:%M") if getattr(event, 'start_time', None) else ''
+    if not end_time_prefill:
+        end_time_prefill = event.end_time.strftime("%H:%M") if getattr(event, 'end_time', None) else ''
+
+    return render(request, "myapp/edit_event.html", {
+        "form": form, 
+        "event": event,
+        "venue_locations": venue_locations,
+        "date_prefill": date_prefill,
+        "start_time_prefill": start_time_prefill,
+        "end_time_prefill": end_time_prefill,})
 
 
 @login_required
@@ -157,6 +215,59 @@ def delete_event(request, event_id):
 
     event.delete()
     messages.success(request, f"Event '{event.name}' deleted successfully!")
+    return redirect('index') if request.user.is_superuser else redirect('profile')
+
+# edit n del for stall 
+@login_required
+def edit_stall(request, stall_id):
+    stall_locations = [
+        "Lobby_Ground", "Lobby_2nd_Floor", "Lobby_3rd_Floor",
+        "Lobby_4th_Floor", "Lobby_5th_Floor", "Lobby_6th_Floor"
+    ]
+
+    if request.user.is_superuser:
+        stall = get_object_or_404(Stall, id=stall_id)
+    else:
+        stall = get_object_or_404(Stall, id=stall_id, user=request.user)
+
+    if request.method == "POST":
+        form = StallForm(request.POST, request.FILES, instance=stall)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Stall '{form.cleaned_data['name']}' updated successfully!")
+            return redirect('index') if request.user.is_superuser else redirect('profile')
+        else:
+            messages.error(request, "Please correct the errors in the stall form.")
+    else:
+        form = StallForm(instance=stall)
+
+    # Prefill values from GET params (if present). Otherwise use event fields.
+    date_prefill = request.GET.get('date')
+    if date_prefill:
+        # keep as string "YYYY-MM-DD" for template value attribute
+        try:
+            # validate & normalize
+            _ = datetime.strptime(date_prefill, "%Y-%m-%d").date()
+        except Exception:
+            date_prefill = None
+    if not date_prefill:
+        date_prefill = stall.date.isoformat() if stall.date else ''
+
+    return render(request, "myapp/edit_stall.html", {
+        "form": form, 
+        "stall": stall,
+        "stall_locations": stall_locations,
+        "date_prefill": date_prefill,})
+
+@login_required
+def delete_stall(request, stall_id):
+    if request.user.is_superuser:
+        stall = get_object_or_404(Stall, id=stall_id)
+    else:
+        stall = get_object_or_404(Stall, id=stall_id, user=request.user)
+
+    stall.delete()
+    messages.success(request, f"Stall '{stall.name}' deleted successfully!")
     return redirect('index') if request.user.is_superuser else redirect('profile')
 
 
