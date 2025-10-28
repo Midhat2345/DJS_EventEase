@@ -18,65 +18,123 @@
     body {
       background-color: #f7f9fc;
     }
+
     #calendar {
-      background: #ffffff;
-      border-radius: 15px;
-      padding: 25px;
-      margin-bottom: 30px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1rem;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+
+    /* ---------- LEGEND STYLES ---------- */
+    .calendar-legend {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 20px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-color {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+
+    .legend-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background-color: #f0f0f0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 18px;
+      color: #333;
+      border: 1px solid #ccc;
+    }
+
+    /* ---------- GRID STYLING ---------- */
+    .venue-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      height: 60px;
+      width: 100%;
+      margin-top: 5px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #eee;
+    }
+
+    .venue-cell {
+      border: 1px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #333;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .venue-cell.booked {
+      background-color: #ffb3b3; /* soft red */
+    }
+
+    .venue-cell.free {
+      background-color: #b8f5c7; /* soft green */
+    }
+
+    .venue-cell:hover {
+      transform: scale(1.08);
+      opacity: 0.9;
+      cursor: pointer;
     }
 
     .fc-daygrid-day-number {
-    text-decoration: none !important;
-    color: #405ce8 !important;  /* Change color here */
-    font-weight: 600;
-    padding: 10px;
-    margin-top: 10px;
-    margin-right: 10px;
-    font-size: 0.95rem;
-  }
+      color: #405ce8 !important;
+      font-weight: 600;
+      padding: 6px;
+      font-size: 0.95rem;
+    }
 
-  .fc-daygrid-day-number:hover {
-    text-decoration: none !important;
-  }
+    .fc-col-header-cell-cushion {
+      color: #405ce8 !important;
+      font-weight: 600;
+      text-decoration: none !important;
+    }
 
-  /* Remove underline from day headers */
-  .fc-col-header-cell-cushion {
-    text-decoration: none !important;
-    color: #405ce8 !important;
-  }
+    .fc .fc-button-primary {
+      background-color: #405ce8 !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 8px 16px !important;
+      font-weight: 500 !important;
+      transition: all 0.3s ease;
+      color: white !important;
+    }
 
-  /* All Calendar Buttons - Main Color */
-.fc .fc-button-primary {
-  background-color: #405ce8 !important;  /* Change this to your color */
-  border: none !important;
-  border-radius: 8px !important;
-  padding: 8px 16px !important;
-  font-weight: 500 !important;
-  transition: all 0.3s ease;
-  color: white !important;
-}
-
-/* Button Hover Effect */
-.fc .fc-button-primary:hover {
-  background-color: #2e4eea !important;  /* Darker shade for hover */
-  cursor: pointer;
-  /* transform: translateY(-2px); */
-  box-shadow: 0 4px 8px #7d93ff;
-}
-
-/* --- NEW STYLES FOR HIGHLIGHTING --- */
-  .highlight-pulse {
-      transition: background-color 0.3s ease;
-      animation: pulse-bg 1.5s 3; /* Pulse 3 times */
-      border-left: 5px solid #ffc107; /* Visual marker on the left (Amber color) */
-  }
-
-  @keyframes pulse-bg {
-      0% { background-color: #ffc10733; } /* Light amber start (33 is transparency) */
-      50% { background-color: #ffc10799; } /* Brighter amber peak */
-      100% { background-color: #ffc10733; } /* Back to light amber */
-  }
+    .fc .fc-button-primary:hover {
+      background-color: #2e4eea !important;
+      box-shadow: 0 4px 8px #7d93ff;
+      cursor: pointer;
+    }
   </style>
 </head>
 
@@ -94,31 +152,17 @@
       </span>
       {% endif %}
 
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="true" aria-label="Toggle navigation">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01">
         <span class="navbar-toggler-icon"></span>
       </button>
 
-      <div class="collapse navbar-collapse show" id="navbarColor01">
+      <div class="collapse navbar-collapse" id="navbarColor01">
         <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link active" href="{% url 'index' %}">All Events</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'profile' %}">My Events</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'book_event' %}">Book Venue</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
-          </li>
+          <li class="nav-item"><a class="nav-link active" href="{% url 'index' %}">All Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">My Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'book_event' %}">Book Venue</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
         </ul>
-
-        <!-- Search Form -->
-        <form class="d-flex" method="get" action="{% url 'index' %}">
-          <input class="form-control me-sm-2" type="search" name="q" placeholder="Search by date (YYYY-MM-DD)" value="{{ request.GET.q }}">
-          <button class="btn btn-secondary my-2 my-sm-0" type="submit">Search</button>
-        </form>
       </div>
     </div>
   </nav>
@@ -133,41 +177,106 @@
       {% endfor %}
     {% endif %}
 
-  <!-- Calendar Section -->
-  <div class="container my-5">
-    <!-- <h4 class="text-center mb-3">Event Calendar</h4> -->
+    <!-- Calendar Legend -->
+    <div class="calendar-legend">
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-color" style="background:#b8f5c7"></div> Available</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ffb3b3"></div> Booked</div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-box">S</div> Seminar Hall</div>
+        <div class="legend-item"><div class="legend-box">C</div> Conference Room</div>
+        <div class="legend-item"><div class="legend-box">L</div> Library Seminar Hall</div>
+        <div class="legend-item"><div class="legend-box">Ca</div> Canteen</div>
+      </div>
+    </div>
+
+    <!-- Calendar -->
     <div id="calendar"></div>
   </div>
 
-
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const calendarEl = document.getElementById('calendar');
-  if (!calendarEl) return;
 
-  const calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'dayGridMonth',
-    height: 400,
-    headerToolbar: {
-      left: 'prev,next today',
-      center: 'title',
-      right: 'dayGridMonth'
-    },
-    
+  <!-- Calendar Logic -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    if (!calendarEl) return;
 
-    dateClick: function(info) {
-      const url = "{% url 'day_view' '2025-01-01' %}".replace("2025-01-01", info.dateStr);
-      window.location.href=url;
-    }
+    const allEvents = [
+      {% for e in events %}
+        { date: "{{ e.date|date:'Y-m-d' }}", location: "{{ e.location|escapejs }}" },
+      {% endfor %}
+    ];
+
+    const venues = [
+      { code: 'S', name: 'Seminar Hall' },
+      { code: 'C', name: 'Conference Room' },
+      { code: 'L', name: 'Library Seminar Hall' },
+      { code: 'Ca', name: 'Canteen' }
+    ];
+
+    const normalize = s => s ? s.toLowerCase().replace(/_/g, ' ').trim() : '';
+
+    const bookingStatus = {};
+    allEvents.forEach(e => {
+      const dateKey = e.date;
+      if (!bookingStatus[dateKey]) {
+        bookingStatus[dateKey] = {};
+        venues.forEach(v => bookingStatus[dateKey][v.name] = false);
+      }
+      const locNorm = normalize(e.location);
+      venues.forEach(v => {
+        if (normalize(v.name) === locNorm) bookingStatus[dateKey][v.name] = true;
+      });
+    });
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'dayGridMonth',
+      height: 700,
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth'
+      },
+
+      dayCellDidMount: function(info) {
+        const dateStr = info.date.getFullYear() + '-' +
+                        String(info.date.getMonth()+1).padStart(2, '0') + '-' +
+                        String(info.date.getDate()).padStart(2, '0');
+
+        if (!bookingStatus[dateStr]) {
+          bookingStatus[dateStr] = {};
+          venues.forEach(v => bookingStatus[dateStr][v.name] = false);
+        }
+
+        const contentEl = info.el.querySelector('.fc-daygrid-day-events');
+        if (contentEl) contentEl.innerHTML = '';
+
+        const grid = document.createElement('div');
+        grid.className = 'venue-grid';
+
+        venues.forEach(v => {
+          const cell = document.createElement('div');
+          const isBooked = bookingStatus[dateStr][v.name];
+          cell.className = `venue-cell ${isBooked ? 'booked' : 'free'}`;
+          cell.title = `${v.name} (${isBooked ? 'Booked' : 'Available'})`;
+          cell.textContent = v.code;
+          grid.appendChild(cell);
+        });
+
+        if (contentEl) contentEl.appendChild(grid);
+      },
+
+      dateClick: function(info) {
+        const url = "{% url 'day_view' '2025-01-01' %}".replace("2025-01-01", info.dateStr);
+        window.location.href = url;
+      }
+    });
+
+    calendar.render();
   });
-
-  calendar.render();
-
-  
-});
-</script>
-
+  </script>
 </body>
 </html>

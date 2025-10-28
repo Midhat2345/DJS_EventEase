@@ -120,21 +120,25 @@ def day_view(request, date_str):
 def calendar_view(request):
     return render(request, 'myapp/calendar.html')
 
+from django.contrib.auth.decorators import login_required
+from .models import Event, Stall
 
-# -----------------------------
-# PROFILE
-# -----------------------------
 @login_required
 def profile(request):
-    my_events = Event.objects.filter(user=request.user).order_by('date', 'start_time')
-    my_stalls = Stall.objects.filter(user=request.user).order_by('date')
+    q = request.GET.get("q", "")
+    my_events = Event.objects.filter(user=request.user).order_by("date", "start_time")
+    my_stalls = Stall.objects.filter(user=request.user).order_by("date")
+
+    if q:
+        my_events = my_events.filter(date__icontains=q)
+        my_stalls = my_stalls.filter(date__icontains=q)
+
     return render(request, "myapp/profile.html", {
         "my_events": my_events,
         "my_stalls": my_stalls,
-        "user": request.user,
         "is_superuser": request.user.is_superuser,
+        "q": q,
     })
-
 
 # -----------------------------
 # EDIT / DELETE EVENTS
