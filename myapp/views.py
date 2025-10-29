@@ -7,6 +7,8 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from datetime import datetime
+from datetime import date
+from django.db.models import Q
 
 
 # -----------------------------
@@ -14,8 +16,18 @@ from datetime import datetime
 # -----------------------------
 @login_required
 def index(request):
+    user= request.user
+    today = date.today()
+
     q = request.GET.get("q")
     all_events = Event.objects.all().order_by("date", "start_time")
+
+    past_events= Event.objects.filter(user=user, date__lt=today)
+
+    no_report = past_events.filter(Q(report__isnull=True) | Q(report=""))
+    has_report = past_events.exclude(Q(report__isnull=True) | Q(report=""))
+
+    ordered_past_events = list(no_report) + list(has_report)
 
     searched_events = []
     other_events = all_events
@@ -27,8 +39,19 @@ def index(request):
     return render(request, "myapp/index.html", {
         "searched_events": searched_events,
         "events": other_events,
+        "past_events": ordered_past_events,
         "is_superuser": request.user.is_superuser,
     })
+
+#upload rep
+@login_required
+def upload_report(request, event_id):
+    event = get_object_or_404(Event, id=event_id, user=request.user)
+    if request.method == 'POST' and 'report' in request.FILES:
+        event.report = request.FILES['report']
+        event.save()
+        messages.success(request, f"Report uploaded for event '{event.name}'.")
+    return redirect('index')
 
 
 def event_data(request):

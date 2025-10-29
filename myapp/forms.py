@@ -31,3 +31,5 @@ class StallForm(forms.ModelForm):
         if not file.name.lower().endswith('.pdf'):
             raise forms.ValidationError("Only PDF files are allowed.")
         return file
+    
+

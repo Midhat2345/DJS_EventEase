@@ -11,6 +11,7 @@ class Event(models.Model):
     club = models.CharField(max_length=100)
     faculty_incharge = models.CharField(max_length=100, null=True, blank=True)  # ✅ important!
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)  # ✅ important!
+    report = models.FileField(upload_to='reports/', null=True, blank=True)
 
     def __str__(self):
         return f"{self.name} ({self.date})"
