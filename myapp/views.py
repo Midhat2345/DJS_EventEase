@@ -10,10 +10,6 @@ from datetime import datetime
 from datetime import date
 from django.db.models import Q
 
-
-# -----------------------------
-# INDEX / HOME
-# -----------------------------
 @login_required
 def index(request):
     user= request.user
@@ -65,10 +61,6 @@ def event_data(request):
         })
     return JsonResponse(data, safe=False)
 
-
-# -----------------------------
-# DAY VIEW (EVENTS + STALLS)
-# -----------------------------
 @login_required
 def day_view(request, date_str):
     try:
@@ -78,7 +70,20 @@ def day_view(request, date_str):
 
     events = Event.objects.filter(date=date_obj) if date_obj else []
     time_slots = [f"{h:02d}:00" for h in range(8, 19)]
-    event_locations = ['Seminar_Hall', 'Conference_Room', 'Library_Seminar_Hall', 'Canteen']
+    event_locations = ['Seminar_Hall', 'Conference_Room', 'Library_Seminar_Hall', 'Canteen',
+                       'Staff_Lounge_3rd_Floor','Staff_Lounge_6th_Floor','CR_61','CR_62',
+                       'CR_63','CR_64','CR_65','CR_66','6_Floor_Computer_Lab 1','6_Floor_Computer_Lab 2',
+                       '6_Floor_Computer_Lab 3','6_Floor_Computer_Lab 4','6_Floor_Computer_Lab 5',
+                       '6_Floor_Computer_Lab 6','6_Floor_IT_Lab 1','6_Floor_IT_Lab 2','6_Floor_IT_Lab 3',
+                       '6_Floor_IT_Lab 4','CR_51','CR_52','CR_53','CR_54','CR_55','5_Floor_CSEDS_Lab 1',
+                       '5_Floor_CSEDS_Lab 2','5_Floor_CSEDS_Lab 3','5_Floor_CSEDS_Lab 4','5_Floor_EXTC_Lab 1',
+                       '5_Floor_EXTC_Lab 2','5_Floor_EXTC_Lab 3','5_Floor_EXTC_Lab 4','CR_41','CR_42','CR_43','CR_44','CR_45',
+                       'CR_47','CR_48','4_Floor_AIML_Lab 1','4_Floor_AIML_Lab 2','4_Floor_EXTC_Lab 1','4_Floor_EXTC_Lab 2',
+                       '4_Floor_MECH_Lab 1','4_Floor_MECH_Lab 2','4_Floor_MECH_Lab 3','CR_31','CR_32','CR_33','CR_34',
+                       '3_Floor_MECH_Lab 1','3_Floor_MECH_Lab 2','3_Floor_MECH_Lab 3','3_Floor_AIDS_Lab 1',
+                       '3_Floor_ICB_Lab 1','3_Floor_ICB_Lab 2','3_Floor_FE_Lab 1','3_Floor_FE_Lab 2',
+                       'CR_21','CR_22','CR_23','CR_24','CR_25','CR_26','CR_27','Physics Lab','Chemistry Lab',
+                       'CC 1 Lab', 'Language Lab','Engineering_Graphics Lab','Computational Engineering Lab','MMM Lab']
 
     booked_map = {}
     for loc in event_locations:
@@ -136,10 +141,6 @@ def day_view(request, date_str):
 
     return render(request, "myapp/day_view.html", context)
 
-
-# -----------------------------
-# CALENDAR VIEW
-# -----------------------------
 def calendar_view(request):
     return render(request, 'myapp/calendar.html')
 
@@ -163,12 +164,22 @@ def profile(request):
         "q": q,
     })
 
-# -----------------------------
-# EDIT / DELETE EVENTS
-# -----------------------------
 @login_required
 def edit_event(request, event_id):
-    venue_locations = ["Canteen", "Library_Seminar_Hall", "Conference_Room", "Seminar_Hall"]
+    venue_locations = ['Seminar_Hall', 'Conference_Room', 'Library_Seminar_Hall', 'Canteen',
+                       'Staff_Lounge_3rd_Floor','Staff_Lounge_6th_Floor','CR_61','CR_62',
+                       'CR_63','CR_64','CR_65','CR_66','6_Floor_Computer_Lab 1','6_Floor_Computer_Lab 2',
+                       '6_Floor_Computer_Lab 3','6_Floor_Computer_Lab 4','6_Floor_Computer_Lab 5',
+                       '6_Floor_Computer_Lab 6','6_Floor_IT_Lab 1','6_Floor_IT_Lab 2','6_Floor_IT_Lab 3',
+                       '6_Floor_IT_Lab 4','CR_51','CR_52','CR_53','CR_54','CR_55','5_Floor_CSEDS_Lab 1',
+                       '5_Floor_CSEDS_Lab 2','5_Floor_CSEDS_Lab 3','5_Floor_CSEDS_Lab 4','5_Floor_EXTC_Lab 1',
+                       '5_Floor_EXTC_Lab 2','5_Floor_EXTC_Lab 3','5_Floor_EXTC_Lab 4','CR_41','CR_42','CR_43','CR_44','CR_45',
+                       'CR_47','CR_48','4_Floor_AIML_Lab 1','4_Floor_AIML_Lab 2','4_Floor_EXTC_Lab 1','4_Floor_EXTC_Lab 2',
+                       '4_Floor_MECH_Lab 1','4_Floor_MECH_Lab 2','4_Floor_MECH_Lab 3','CR_31','CR_32','CR_33','CR_34',
+                       '3_Floor_MECH_Lab 1','3_Floor_MECH_Lab 2','3_Floor_MECH_Lab 3','3_Floor_AIDS_Lab 1',
+                       '3_Floor_ICB_Lab 1','3_Floor_ICB_Lab 2','3_Floor_FE_Lab 1','3_Floor_FE_Lab 2',
+                       'CR_21','CR_22','CR_23','CR_24','CR_25','CR_26','CR_27','Physics Lab','Chemistry Lab',
+                       'CC 1 Lab', 'Language Lab','Engineering_Graphics Lab','Computational Engineering Lab','MMM Lab']
 
     if request.user.is_superuser:
         event = get_object_or_404(Event, id=event_id)
@@ -309,13 +320,22 @@ def delete_stall(request, stall_id):
     messages.success(request, f"Stall '{stall.name}' deleted successfully!")
     return redirect('index') if request.user.is_superuser else redirect('profile')
 
-
-# -----------------------------
-# BOOK EVENT / STALL  ✅ FIXED WITH CONFLICT LOGIC
-# -----------------------------
 @login_required
 def book_event(request):
-    venue_locations = ["Canteen", "Library_Seminar_Hall", "Conference_Room", "Seminar_Hall"]
+    venue_locations = ['Seminar_Hall', 'Conference_Room', 'Library_Seminar_Hall', 'Canteen',
+                       'Staff_Lounge_3rd_Floor','Staff_Lounge_6th_Floor','CR_61','CR_62',
+                       'CR_63','CR_64','CR_65','CR_66','6_Floor_Computer_Lab 1','6_Floor_Computer_Lab 2',
+                       '6_Floor_Computer_Lab 3','6_Floor_Computer_Lab 4','6_Floor_Computer_Lab 5',
+                       '6_Floor_Computer_Lab 6','6_Floor_IT_Lab 1','6_Floor_IT_Lab 2','6_Floor_IT_Lab 3',
+                       '6_Floor_IT_Lab 4','CR_51','CR_52','CR_53','CR_54','CR_55','5_Floor_CSEDS_Lab 1',
+                       '5_Floor_CSEDS_Lab 2','5_Floor_CSEDS_Lab 3','5_Floor_CSEDS_Lab 4','5_Floor_EXTC_Lab 1',
+                       '5_Floor_EXTC_Lab 2','5_Floor_EXTC_Lab 3','5_Floor_EXTC_Lab 4','CR_41','CR_42','CR_43','CR_44','CR_45',
+                       'CR_47','CR_48','4_Floor_AIML_Lab 1','4_Floor_AIML_Lab 2','4_Floor_EXTC_Lab 1','4_Floor_EXTC_Lab 2',
+                       '4_Floor_MECH_Lab 1','4_Floor_MECH_Lab 2','4_Floor_MECH_Lab 3','CR_31','CR_32','CR_33','CR_34',
+                       '3_Floor_MECH_Lab 1','3_Floor_MECH_Lab 2','3_Floor_MECH_Lab 3','3_Floor_AIDS_Lab 1',
+                       '3_Floor_ICB_Lab 1','3_Floor_ICB_Lab 2','3_Floor_FE_Lab 1','3_Floor_FE_Lab 2',
+                       'CR_21','CR_22','CR_23','CR_24','CR_25','CR_26','CR_27','Physics Lab','Chemistry Lab',
+                       'CC 1 Lab', 'Language Lab','Engineering_Graphics Lab','Computational Engineering Lab','MMM Lab']
     stall_locations = [
         "Lobby_Ground", "Lobby_2nd_Floor", "Lobby_3rd_Floor",
         "Lobby_4th_Floor", "Lobby_5th_Floor", "Lobby_6th_Floor"
@@ -324,9 +344,6 @@ def book_event(request):
     if request.method == 'POST':
         booking_type = request.POST.get('booking_type')
 
-        # -----------------------------
-        # VENUE BOOKING
-        # -----------------------------
         if booking_type == 'venue':
             form = EventForm(request.POST)
             if form.is_valid():
@@ -334,8 +351,6 @@ def book_event(request):
                 location = form.cleaned_data['location']
                 start_time = form.cleaned_data['start_time']
                 end_time = form.cleaned_data['end_time']
-
-                # Conflict detection for overlapping times
                 conflicts = Event.objects.filter(
                     date=date,
                     location=location,
@@ -354,9 +369,6 @@ def book_event(request):
             else:
                 messages.error(request, "Please correct the errors in the venue form.")
 
-        # -----------------------------
-        # STALL BOOKING
-        # -----------------------------
         elif booking_type == 'stall':
             form = StallForm(request.POST, request.FILES)
             if form.is_valid():
@@ -388,21 +400,24 @@ def book_event(request):
         'venue_locations': venue_locations,
         'stall_locations': stall_locations,
     })
+from django.shortcuts import get_object_or_404
+from django.http import FileResponse, HttpResponse
+from .models import Stall  # make sure this import exists
+
+def view_mou(request, event_id):
+    stall = get_object_or_404(Stall, id=event_id)
+    if not stall.mou_pdf:
+        return HttpResponse("MOU not uploaded.")
+    return FileResponse(stall.mou_pdf.open("rb"), content_type="application/pdf")
 
 
-# -----------------------------
-# LOGOUT
-# -----------------------------
+
 @login_required
 def logout_view(request):
     logout(request)
     messages.info(request, "You have been logged out.")
     return redirect('home')
 
-
-# -----------------------------
-# HOME (LOGIN + SIGNUP)
-# -----------------------------
 def _add_bootstrap_classes(form):
     for name, field in form.fields.items():
         w = field.widget
