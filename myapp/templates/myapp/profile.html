@@ -154,7 +154,9 @@
                       <td>{{ stall.club }}</td>
                       <td>
                         {% if stall.mou_pdf %}
-                          <a href="{{ stall.mou_pdf.url }}" target="_blank">View MOU</a>
+                          <a href="{% url 'view_mou' stall.id %}" class="btn btn-sm btn-primary" target="_blank">
+                            <i class="fa fa-file-pdf"></i> View MOU
+                          </a>
                         {% else %}
                           <span class="text-muted">Not uploaded</span>
                         {% endif %}
@@ -185,12 +187,10 @@
               </table>
             </div>
           </div>
-
-        </div> <!-- end tab-content -->
+        </div> 
       </div>
     </div>
   </div>
-
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

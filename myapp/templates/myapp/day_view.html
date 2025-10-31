@@ -60,10 +60,6 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'book_event' %}">Book Venue</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
         </ul>
-        <form class="d-flex" method="get" action="{% url 'index' %}">
-          <input class="form-control me-sm-2" type="search" name="q" placeholder="Search by date (YYYY-MM-DD)" value="{{ request.GET.q }}">
-          <button class="btn btn-secondary my-2 my-sm-0" type="submit">Search</button>
-        </form>
       </div>
     </div>
   </nav>

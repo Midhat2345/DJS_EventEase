@@ -18,6 +18,7 @@ urlpatterns= [
     path("events/day/<str:date_str>/", views.day_view, name="day_view"),
     path('calendar/', views.calendar_view, name='calendar_view'), 
     path('upload_report/<int:event_id>/', views.upload_report, name='upload_report'),
+    path('view-mou/<int:event_id>/', views.view_mou, name='view_mou'),
 ]
 
 if settings.DEBUG:
