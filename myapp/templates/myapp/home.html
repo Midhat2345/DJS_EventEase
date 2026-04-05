@@ -1,127 +1,87 @@
+{% extends "myapp/base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
-  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 
-  <title>DJSCE EventEase</title>
+{% block title %}Welcome · DJSCE EventEase{% endblock %}
 
-    <style>
-    body {
-      background-color: #f8f9fa;
-    }
-    .card {
-      border-radius: 10px;
-    }
-    .toggle-link {
-      cursor: pointer;
-      color: #0d6efd;
-    }
-    .toggle-link:hover {
-      text-decoration: underline;
-    }
-  </style>
-</head>
-<body>
-  <div class="container py-5">
-    <h2 class="text-center mb-4">Welcome to DJSCE Event Ease</h2>
+{% block body_class %}auth-page{% endblock %}
 
-    <!-- messages -->
-    {% if messages %}
-      {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-          {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
+{% block navbar %}{% endblock %}
+
+{% block main_class %}auth-wrap{% endblock %}
+
+{% block content %}
+<div class="auth-hero">
+  <img src="{% static 'myapp/images/logo.jpeg' %}" alt="" width="80" height="80" class="rounded-4 shadow-lg mb-3" style="object-fit: cover;">
+  <h1>DJSCE EventEase</h1>
+  <p>Book venues and stalls, manage your events, and stay on top of campus scheduling in one place.</p>
+</div>
+
+<div class="auth-card" id="login-card">
+  <h2>Sign in</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ login_form.non_field_errors }}
+    <div class="mb-3">
+      {{ login_form.username.label_tag }}
+      {{ login_form.username }}
+      {% for e in login_form.username.errors %}
+        <div class="text-danger small mt-1">{{ e }}</div>
       {% endfor %}
-    {% endif %}
-
-    <div class="row justify-content-center">
-      <!-- Login -->
-      <div class="col-md-5">
-        <div class="card mb-3" id="login-card">
-          <div class="card-body">
-            <h5 class="card-title text-center mb-3">Login</h5>
-            <form method="post">
-              {% csrf_token %}
-              {{ login_form.non_field_errors }}
-              <div class="mb-3">
-                {{ login_form.username.label_tag }}
-                {{ login_form.username }}
-                {% for e in login_form.username.errors %}
-                  <div class="text-danger small">{{ e }}</div>
-                {% endfor %}
-              </div>
-              <div class="mb-3">
-                {{ login_form.password.label_tag }}
-                {{ login_form.password }}
-                {% for e in login_form.password.errors %}
-                  <div class="text-danger small">{{ e }}</div>
-                {% endfor %}
-              </div>
-              <button type="submit" name="login_submit" class="btn btn-primary w-100 mb-3">Login</button>
-            </form>
-          </div>
-          <!-- <div class="card-footer text-center">
-            <small>Don't have an account? <span class="toggle-link" onclick="toggleSignup()">Sign up</span></small>
-          </div> -->
-        </div>
-
-      <!-- Signup -->
-      <div class="card mb-3 d-none" id="signup-card">
-          <div class="card-body">
-            <h5 class="card-title text-center mb-3">Sign Up</h5>
-            <form method="post">
-              {% csrf_token %}
-              {{ signup_form.non_field_errors }}
-              <div class="mb-3">
-                {{ signup_form.username.label_tag }}
-                {{ signup_form.username }}
-                {% for e in signup_form.username.errors %}
-                  <div class="text-danger small">{{ e }}</div>
-                {% endfor %}
-              </div>
-              <div class="mb-3">
-                {{ signup_form.password1.label_tag }}
-                {{ signup_form.password1 }}
-                {% for e in signup_form.password1.errors %}
-                  <div class="text-danger small">{{ e }}</div>
-                {% endfor %}
-              </div>
-              <div class="mb-3">
-                {{ signup_form.password2.label_tag }}
-                {{ signup_form.password2 }}
-                {% for e in signup_form.password2.errors %}
-                  <div class="text-danger small">{{ e }}</div>
-                {% endfor %}
-              </div>
-              <button type="submit" name="signup_submit" class="btn btn-success w-100">Create account</button>
-            </form>
-          </div>
-            <div class="card-footer text-center">
-            <small>Already have an account? <span class="toggle-link" onclick="toggleLogin()">Login</span></small>
-          </div>
-        </div>
-      </div>
     </div>
+    <div class="mb-3">
+      {{ login_form.password.label_tag }}
+      {{ login_form.password }}
+      {% for e in login_form.password.errors %}
+        <div class="text-danger small mt-1">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <button type="submit" name="login_submit" class="btn btn-primary w-100">Login</button>
+  </form>
+</div>
 
-  </div>
+<div class="auth-card d-none" id="signup-card">
+  <h2>Create account</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ signup_form.non_field_errors }}
+    <div class="mb-3">
+      {{ signup_form.username.label_tag }}
+      {{ signup_form.username }}
+      {% for e in signup_form.username.errors %}
+        <div class="text-danger small mt-1">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="mb-3">
+      {{ signup_form.password1.label_tag }}
+      {{ signup_form.password1 }}
+      {% for e in signup_form.password1.errors %}
+        <div class="text-danger small mt-1">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="mb-3">
+      {{ signup_form.password2.label_tag }}
+      {{ signup_form.password2 }}
+      {% for e in signup_form.password2.errors %}
+        <div class="text-danger small mt-1">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <button type="submit" name="signup_submit" class="btn btn-success w-100">Create account</button>
+  </form>
+  <p class="text-center mt-3 mb-0 small" style="color: var(--ee-text-muted);">
+    Already have an account? <span class="toggle-link" onclick="toggleLogin()">Sign in</span>
+  </p>
+</div>
+{% endblock %}
 
-  <script>
-    function toggleSignup() {
-      document.getElementById('login-card').classList.add('d-none');
-      document.getElementById('signup-card').classList.remove('d-none');
-    }
-
-    function toggleLogin() {
-      document.getElementById('signup-card').classList.add('d-none');
-      document.getElementById('login-card').classList.remove('d-none');
-    }
-  </script>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+{% block extra_js %}
+<script>
+  function toggleSignup() {
+    document.getElementById('login-card').classList.add('d-none');
+    document.getElementById('signup-card').classList.remove('d-none');
+  }
+  function toggleLogin() {
+    document.getElementById('signup-card').classList.add('d-none');
+    document.getElementById('login-card').classList.remove('d-none');
+  }
+</script>
+{% endblock %}

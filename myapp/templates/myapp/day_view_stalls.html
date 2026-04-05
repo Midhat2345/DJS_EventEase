@@ -1,49 +1,40 @@
+{% extends "myapp/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stall View - {{ date }}</title>
-<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-<style>
-    body { font-family: 'Segoe UI', Tahoma, sans-serif; padding: 20px; background: #f5f7fa; }
-    h2 { text-align:center; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { border:1px solid #ddd; padding: 10px; text-align: center; }
-    th { background: #405ce8; color:white; }
-    .location-col { font-weight:bold; background: #f0f0f0; }
-    .booked { background: #ffcccc; }
-    .vacant { background: #e7f9ed; }
-</style>
-</head>
-<body>
 
-<h2>Stall Bookings for {{ date }}</h2>
-<table>
-  <thead>
-    <tr>
-      <th class="location-col">Location</th>
-      <th>Purpose / MOU</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for location in locations %}
-    <tr>
-      <td class="location-col">{{ location }}</td>
-      <td>
-        {% for stall in stall_map.location %}
-          {{ stall.purpose }} {% if stall.mou %}- <a href="{{ stall.mou.url }}">MOU</a>{% endif %}<br>
-        {% empty %}
-          Vacant
+{% block title %}Stall view · DJSCE EventEase{% endblock %}
+
+{% block content %}
+<div class="ee-card ee-card-elevated p-4 p-md-5">
+  <h1 class="ee-page-title text-center mb-4">Stall bookings</h1>
+  <p class="text-center text-secondary mb-4">{{ date }}</p>
+
+  <div class="ee-day-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="location-col">Location</th>
+          <th>Purpose / MOU</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for location in locations %}
+        <tr>
+          <td class="location-col">{{ location }}</td>
+          <td class="text-start">
+            {% for stall in stall_map.location %}
+              {{ stall.purpose }} {% if stall.mou %}- <a href="{{ stall.mou.url }}" class="fw-semibold">MOU</a>{% endif %}<br>
+            {% empty %}
+              <span class="text-success fw-semibold">Vacant</span>
+            {% endfor %}
+          </td>
+        </tr>
         {% endfor %}
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+      </tbody>
+    </table>
+  </div>
 
-<a href="{% url 'index' %}" class="btn btn-primary mt-3">Back</a>
-
-</body>
-</html>
+  <div class="text-center mt-4">
+    <a href="{% url 'index' %}" class="btn btn-primary btn-lg rounded-pill px-5">Back to calendar</a>
+  </div>
+</div>
+{% endblock %}

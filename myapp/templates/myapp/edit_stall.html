@@ -1,21 +1,15 @@
+{% extends "myapp/base.html" %}
 {% load static %}
-{% load custom_filters %}
 
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Edit Stall</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
-  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-</head>
-<body>
-<div class="container my-5">
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <h4 class="mb-4 fw-bold">Edit Stall - <span class="text-primary">{{ stall.name }}</span></h4>
+{% block title %}Edit stall · DJSCE EventEase{% endblock %}
 
-      <!-- Non-field errors -->
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="ee-card ee-card-elevated ee-form p-4 p-md-5">
+      <h1 class="h3 fw-bold text-center mb-2">Edit stall</h1>
+      <p class="text-center text-secondary mb-4"><span class="text-gradient fw-semibold">{{ stall.name }}</span></p>
+
       {% if form.non_field_errors %}
         <div class="alert alert-danger" role="alert">
           {% for error in form.non_field_errors %}
@@ -27,89 +21,87 @@
       <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
-        <!-- Stall Name (read-only) -->
+        <div class="ee-form-section">Stall</div>
         <div class="mb-3">
-          <label class="form-label">Stall Name</label>
+          <label class="form-label">Stall name</label>
           <input type="text" class="form-control" value="{{ stall.name }}" disabled>
           <input type="hidden" name="name" value="{{ stall.name }}">
         </div>
 
-        <!-- Location -->
         <div class="mb-3">
-      <label class="form-label">Location</label>
-      <select name="location" class="form-select" required>
-        <option value="">Select Location</option>
-        {% for loc in stall_locations %}
-          <option value="{{ loc }}" {% if loc == stall.location %}selected{% endif %}>{{ loc }}</option>
-        {% endfor %}
-      </select>        
-      </div>
+          <label class="form-label">Location</label>
+          <select name="location" class="form-select" required>
+            <option value="">Select location</option>
+            {% for loc in stall_locations %}
+              <option value="{{ loc }}" {% if loc == stall.location %}selected{% endif %}>{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
 
-        <!-- Date -->
         <div class="mb-3">
           <label class="form-label">Date</label>
-          <input type="date" class="form-control" value="{{date_prefill|default:stall.date }}"  name="date"  >
+          <input type="date" class="form-control" value="{{ date_prefill|default:stall.date }}" name="date">
           {% for error in form.date.errors %}
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div>
 
-        <!-- Club / Department -->
         <div class="mb-3">
-          <label class="form-label ">Club</label>
-            <input type="text" class="form-control" value="{{ stall.club }}"  name="club"  >
+          <label class="form-label">Club</label>
+          <input type="text" class="form-control" value="{{ stall.club }}" name="club">
           {% for error in form.club.errors %}
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div>
 
-        <!-- MOU Document Upload -->
-        <div class="mb-3">
-          <label for="id_mou" class="form-label">MOU Document (PDF/DOC)</label>
-          <input type="file" name="mou" id="mouFile" accept=".pdf" class="form-control">
+        <div class="mb-4">
+          <label class="form-label" for="mouFile">MOU document (PDF)</label>
+          <input type="file" name="mou_pdf" id="mouFile" accept=".pdf" class="form-control">
 
           {% if stall.mou_pdf %}
-          <div class="mt-3">
-            <p class="mb-1">Current File: </p>
-            <a href="{{ stall.mou_pdf.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
-              <i class="fa fa-file-pdf"></i> View MOU
+          <div class="mt-3 p-3 rounded-3 bg-light border">
+            <p class="mb-2 small text-secondary">Current file</p>
+            <a href="{{ stall.mou_pdf.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill">
+              <i class="fa fa-file-pdf" aria-hidden="true"></i> View MOU
             </a>
-            <p class="text-muted mt-2 small">You can upload a new MOU to replace the current one.</p>
+            <p class="text-muted mt-2 mb-0 small">Upload a new file to replace the current MOU.</p>
           </div>
           {% endif %}
 
-          <div id="mouPreview" class="mt-3" style="display: none;">
-            <p class=" mb-1">Preview New File:</p>
-            <iframe id="mouFrame" style="width:100%; height:400px; border:1px solid #ccc;"></iframe>
+          <div id="mouPreview" class="mt-3 rounded-3 overflow-hidden border" style="display: none;">
+            <p class="fw-semibold mb-2 px-2 pt-2 small text-secondary">Preview new file</p>
+            <iframe id="mouFrame" title="MOU preview" style="width:100%; height:400px; border:0;"></iframe>
           </div>
 
           {% for error in form.mou.errors %}
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div>
-        
-        <div class="d-flex justify-content-center gap-3 mt-4">
-        <button type="submit" class="btn btn-success btn-custom">Save Changes</button>
-        <a href="{% url 'index' %}" class="btn btn-secondary btn-custom">Cancel</a>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <button type="submit" class="btn btn-success btn-lg px-5 rounded-pill">Save changes</button>
+          <a href="{% url 'index' %}" class="btn btn-outline-secondary btn-lg px-4 rounded-pill">Cancel</a>
         </div>
       </form>
     </div>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-document.getElementById("mouFile").addEventListener("change", function() {
+document.getElementById('mouFile').addEventListener('change', function() {
   const file = this.files[0];
-  if (file && file.type === "application/pdf") {
+  const preview = document.getElementById('mouPreview');
+  const frame = document.getElementById('mouFrame');
+  if (file && file.type === 'application/pdf') {
     const fileURL = URL.createObjectURL(file);
-    document.getElementById("mouPreview").style.display = "block";
-    document.getElementById("mouFrame").src = fileURL;
+    preview.style.display = 'block';
+    frame.src = fileURL;
   } else {
-    document.getElementById("mouPreview").style.display = "none";
-    document.getElementById("mouFrame").src = "";
+    preview.style.display = 'none';
+    frame.src = '';
   }
 });
 </script>
-
-</body>
-</html>
+{% endblock %}

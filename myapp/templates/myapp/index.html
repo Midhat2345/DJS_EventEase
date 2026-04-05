@@ -1,345 +1,171 @@
+{% extends "myapp/base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DJSCE EventEase</title>
 
-  <!-- Bootstrap & FontAwesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
-  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+{% block title %}All Events · DJSCE EventEase{% endblock %}
 
-  <!-- FullCalendar -->
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+{% block extra_head %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+{% endblock %}
 
-  <style>
-    body {
-      background-color: #f7f9fc;
-    }
-
-    #calendar {
-      background: #fff;
-      border-radius: 12px;
-      padding: 1rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      margin-top: 20px;
-    }
-
-    /* ---------- LEGEND STYLES ---------- */
-    .calendar-legend {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
-      margin-bottom: 10px;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .legend-row {
-      display: flex;
-      gap: 20px;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-color {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      border: 1px solid #ccc;
-    }
-
-    .legend-box {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      background-color: #f0f0f0;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 18px;
-      color: #333;
-      border: 1px solid #ccc;
-    }
-
-    /* ---------- GRID STYLING ---------- */
-    .venue-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      height: 60px;
-      width: 100%;
-      margin-top: 5px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid #eee;
-    }
-
-    .venue-cell {
-      border: 1px solid white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 600;
-      color: #333;
-      transition: transform 0.2s, opacity 0.2s;
-    }
-
-    .venue-cell.booked {
-      background-color: #ffb3b3; /* soft red */
-    }
-
-    .venue-cell.free {
-      background-color: #b8f5c7; /* soft green */
-    }
-
-    .venue-cell:hover {
-      transform: scale(1.08);
-      opacity: 0.9;
-      cursor: pointer;
-    }
-
-    .fc-daygrid-day-number {
-      color: #405ce8 !important;
-      font-weight: 600;
-      padding: 6px;
-      font-size: 0.95rem;
-    }
-
-    .fc-col-header-cell-cushion {
-      color: #405ce8 !important;
-      font-weight: 600;
-      text-decoration: none !important;
-    }
-
-    .fc .fc-button-primary {
-      background-color: #405ce8 !important;
-      border: none !important;
-      border-radius: 8px !important;
-      padding: 8px 16px !important;
-      font-weight: 500 !important;
-      transition: all 0.3s ease;
-      color: white !important;
-    }
-
-    .fc .fc-button-primary:hover {
-      background-color: #2e4eea !important;
-      box-shadow: 0 4px 8px #7d93ff;
-      cursor: pointer;
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg bg-primary px-3 sticky top-0" data-bs-theme="dark">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="{% url 'index' %}">
-        <img src="{% static 'myapp/images/logo.jpeg' %}" alt="Event Ease Logo" height="35" class="me-2">
-        <span style="color: #ffffff;">DJSCE EventEase</span>
-      </a>
-      {% if is_superuser %}
-      <span style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">
-        <i class="fas fa-crown"></i> ADMIN
-      </span>
-      {% endif %}
-
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <div class="collapse navbar-collapse" id="navbarColor01">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link active" href="{% url 'index' %}">All Events</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">My Events</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'book_event' %}">Book Venue</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-
-  <div class="container my-5">
-    {% if messages %}
-      {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-          {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-      {% endfor %}
-    {% endif %}
-
-    <!-- Calendar Legend -->
-    <div class="calendar-legend">
-      <div class="legend-row">
-        <div class="legend-item"><div class="legend-color" style="background:#b8f5c7"></div> Available</div>
-        <div class="legend-item"><div class="legend-color" style="background:#ffb3b3"></div> Booked</div>
-      </div>
-      <div class="legend-row">
-        <div class="legend-item"><div class="legend-box">S</div> Seminar Hall</div>
-        <div class="legend-item"><div class="legend-box">C</div> Conference Room</div>
-        <div class="legend-item"><div class="legend-box">L</div> Library Seminar Hall</div>
-        <div class="legend-item"><div class="legend-box">Ca</div> Canteen</div>
-      </div>
-    </div>
-
-    <!-- Calendar -->
-    <div id="calendar"></div>
-
-
-    <!-- Reports Table -->
-<div class="card shadow-sm p-3 mt-5">
-  <h4 class="text-center mb-3 fw-bold">Reports</h4>
-
-  <div class="table-responsive">
-    <table class="table align-middle table-bordered table-hover text-center" style="border-radius: 12px; overflow: hidden;">
-      <thead class="table-light">
-        <tr>
-          <th>Event Name</th>
-          <th>Club Name</th>
-          <th>Faculty Incharge</th>
-          <th>Report</th>
-        </tr>
-      </thead>
-<tbody>
-        {% if past_events %}
-          {% for event in past_events %}
-            <tr class="{% if not event.report %}table-warning{% endif %}">
-              <td class="fw-semibold">{{ event.name }}</td>
-              <td>{{ event.club }}</td>
-              <td>{{ event.faculty_incharge }}</td>
-              <td>
-                {% if event.report %}
-                  <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                    <a href="{{ event.report.url }}" target="_blank" class="btn btn-sm btn-outline-success">
-                      View Report
-                    </a>
-
-                    <!-- Upload New Report Form -->
-                    <form action="{% url 'upload_report' event.id %}" method="post" enctype="multipart/form-data" class="d-flex align-items-center gap-2">
-                      {% csrf_token %}
-                      <input type="file" name="report" accept=".pdf,.doc,.docx,.jpg,.png" required
-                        class="form-control form-control-sm" style="width: 160px;">
-                      <button type="submit" class="btn btn-sm btn-warning">Upload New</button>
-                    </form>
-                  </div>
-                {% else %}
-                  <!-- If report not uploaded yet -->
-                  <form action="{% url 'upload_report' event.id %}" method="post" enctype="multipart/form-data" class="d-inline">
-                    {% csrf_token %}
-                    <div class="d-flex justify-content-center align-items-center gap-2">
-                      <input type="file" name="report" accept=".pdf,.doc,.docx,.jpg,.png" required
-                        class="form-control form-control-sm" style="width: 180px;">
-                      <button type="submit" class="btn btn-sm btn-primary">Upload</button>
-                    </div>
-                  </form>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        {% else %}
-          <tr>
-            <td colspan="4" class="text-muted text-center py-3">No past events yet.</td>
-          </tr>
-        {% endif %}
-      </tbody>
-    </table>
+{% block content %}
+<div class="row align-items-end mb-4">
+  <div class="col-lg-8">
+    <h1 class="ee-page-title">Event calendar</h1>
+    <p class="ee-page-sub">Click a day to open the detailed schedule. Each cell shows venue availability at a glance.</p>
   </div>
 </div>
+
+<div class="ee-legend">
+  <div class="ee-legend-row">
+    <div class="ee-legend-item"><span class="ee-legend-swatch" style="background:linear-gradient(180deg,#bbf7d0,#86efac)"></span> Available</div>
+    <div class="ee-legend-item"><span class="ee-legend-swatch" style="background:linear-gradient(180deg,#fecaca,#fca5a5)"></span> Booked</div>
   </div>
+  <div class="ee-legend-row">
+    <div class="ee-legend-item"><span class="ee-legend-code">S</span> Seminar Hall</div>
+    <div class="ee-legend-item"><span class="ee-legend-code">C</span> Conference Room</div>
+    <div class="ee-legend-item"><span class="ee-legend-code">L</span> Library Seminar Hall</div>
+    <div class="ee-legend-item"><span class="ee-legend-code">Ca</span> Canteen</div>
+  </div>
+</div>
 
-  
+<div class="ee-calendar-shell">
+  <div id="calendar"></div>
+</div>
 
-  <!-- Bootstrap JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
+<div class="ee-card ee-card-elevated p-4 p-md-5 mt-5">
+  <div class="ee-section-head">
+    <div class="icon"><i class="fas fa-file-lines" aria-hidden="true"></i></div>
+    <h2>Post-event reports</h2>
+  </div>
+  <p class="ee-page-sub mb-4">Upload documentation for completed events. Rows without a report are highlighted.</p>
 
-  <!-- Calendar Logic -->
-  <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const calendarEl = document.getElementById('calendar');
-    if (!calendarEl) return;
+  <div class="ee-table-wrap">
+    <div class="table-responsive">
+      <table class="table align-middle text-center mb-0">
+        <thead>
+          <tr>
+            <th class="text-start">Event</th>
+            <th>Club</th>
+            <th>Faculty incharge</th>
+            <th>Report</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if past_events %}
+            {% for event in past_events %}
+              <tr class="{% if not event.report %}table-warning{% endif %}">
+                <td class="text-start fw-semibold">{{ event.name }}</td>
+                <td>{{ event.club }}</td>
+                <td>{{ event.faculty_incharge }}</td>
+                <td>
+                  {% if event.report %}
+                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                      <a href="{{ event.report.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success rounded-pill">View</a>
+                      <form action="{% url 'upload_report' event.id %}" method="post" enctype="multipart/form-data" class="d-flex align-items-center gap-2 flex-wrap justify-content-center">
+                        {% csrf_token %}
+                        <input type="file" name="report" accept=".pdf,.doc,.docx,.jpg,.png" required class="form-control form-control-sm" style="max-width: 180px;">
+                        <button type="submit" class="btn btn-sm btn-warning rounded-pill">Replace</button>
+                      </form>
+                    </div>
+                  {% else %}
+                    <form action="{% url 'upload_report' event.id %}" method="post" enctype="multipart/form-data" class="d-inline-flex flex-wrap align-items-center gap-2 justify-content-center">
+                      {% csrf_token %}
+                      <input type="file" name="report" accept=".pdf,.doc,.docx,.jpg,.png" required class="form-control form-control-sm" style="max-width: 200px;">
+                      <button type="submit" class="btn btn-sm btn-primary rounded-pill">Upload</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="4" class="text-muted py-4">No past events yet.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
 
-    const allEvents = [
-      {% for e in events %}
-        { date: "{{ e.date|date:'Y-m-d' }}", location: "{{ e.location|escapejs }}" },
-      {% endfor %}
-    ];
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const calendarEl = document.getElementById('calendar');
+  if (!calendarEl) return;
 
-    const venues = [
-      { code: 'S', name: 'Seminar Hall' },
-      { code: 'C', name: 'Conference Room' },
-      { code: 'L', name: 'Library Seminar Hall' },
-      { code: 'Ca', name: 'Canteen' }
-    ];
+  const allEvents = [
+    {% for e in events %}
+      { date: "{{ e.date|date:'Y-m-d' }}", location: "{{ e.location|escapejs }}" },
+    {% endfor %}
+  ];
 
-    const normalize = s => s ? s.toLowerCase().replace(/_/g, ' ').trim() : '';
+  const venues = [
+    { code: 'S', name: 'Seminar Hall' },
+    { code: 'C', name: 'Conference Room' },
+    { code: 'L', name: 'Library Seminar Hall' },
+    { code: 'Ca', name: 'Canteen' }
+  ];
 
-    const bookingStatus = {};
-    allEvents.forEach(e => {
-      const dateKey = e.date;
-      if (!bookingStatus[dateKey]) {
-        bookingStatus[dateKey] = {};
-        venues.forEach(v => bookingStatus[dateKey][v.name] = false);
-      }
-      const locNorm = normalize(e.location);
-      venues.forEach(v => {
-        if (normalize(v.name) === locNorm) bookingStatus[dateKey][v.name] = true;
-      });
+  const normalize = s => s ? s.toLowerCase().replace(/_/g, ' ').trim() : '';
+
+  const bookingStatus = {};
+  allEvents.forEach(e => {
+    const dateKey = e.date;
+    if (!bookingStatus[dateKey]) {
+      bookingStatus[dateKey] = {};
+      venues.forEach(v => bookingStatus[dateKey][v.name] = false);
+    }
+    const locNorm = normalize(e.location);
+    venues.forEach(v => {
+      if (normalize(v.name) === locNorm) bookingStatus[dateKey][v.name] = true;
     });
-
-    const calendar = new FullCalendar.Calendar(calendarEl, {
-      initialView: 'dayGridMonth',
-      height: 700,
-      headerToolbar: {
-        left: 'prev,next today',
-        center: 'title',
-        right: 'dayGridMonth'
-      },
-
-      dayCellDidMount: function(info) {
-        const dateStr = info.date.getFullYear() + '-' +
-                        String(info.date.getMonth()+1).padStart(2, '0') + '-' +
-                        String(info.date.getDate()).padStart(2, '0');
-
-        if (!bookingStatus[dateStr]) {
-          bookingStatus[dateStr] = {};
-          venues.forEach(v => bookingStatus[dateStr][v.name] = false);
-        }
-
-        const contentEl = info.el.querySelector('.fc-daygrid-day-events');
-        if (contentEl) contentEl.innerHTML = '';
-
-        const grid = document.createElement('div');
-        grid.className = 'venue-grid';
-
-        venues.forEach(v => {
-          const cell = document.createElement('div');
-          const isBooked = bookingStatus[dateStr][v.name];
-          cell.className = `venue-cell ${isBooked ? 'booked' : 'free'}`;
-          cell.title = `${v.name} (${isBooked ? 'Booked' : 'Available'})`;
-          cell.textContent = v.code;
-          grid.appendChild(cell);
-        });
-
-        if (contentEl) contentEl.appendChild(grid);
-      },
-
-      dateClick: function(info) {
-        const url = "{% url 'day_view' '2025-01-01' %}".replace("2025-01-01", info.dateStr);
-        window.location.href = url;
-      }
-    });
-
-    calendar.render();
   });
-  </script>
-</body>
-</html>
+
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    height: 700,
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth'
+    },
+    dayCellDidMount: function(info) {
+      const dateStr = info.date.getFullYear() + '-' +
+        String(info.date.getMonth()+1).padStart(2, '0') + '-' +
+        String(info.date.getDate()).padStart(2, '0');
+
+      if (!bookingStatus[dateStr]) {
+        bookingStatus[dateStr] = {};
+        venues.forEach(v => bookingStatus[dateStr][v.name] = false);
+      }
+
+      const contentEl = info.el.querySelector('.fc-daygrid-day-events');
+      if (contentEl) contentEl.innerHTML = '';
+
+      const grid = document.createElement('div');
+      grid.className = 'venue-grid';
+
+      venues.forEach(v => {
+        const cell = document.createElement('div');
+        const isBooked = bookingStatus[dateStr][v.name];
+        cell.className = 'venue-cell ' + (isBooked ? 'booked' : 'free');
+        cell.title = v.name + ' (' + (isBooked ? 'Booked' : 'Available') + ')';
+        cell.textContent = v.code;
+        grid.appendChild(cell);
+      });
+
+      if (contentEl) contentEl.appendChild(grid);
+    },
+    dateClick: function(info) {
+      const url = "{% url 'day_view' '2000-01-01' %}".replace("2000-01-01", info.dateStr);
+      window.location.href = url;
+    }
+  });
+
+  calendar.render();
+});
+</script>
+{% endblock %}

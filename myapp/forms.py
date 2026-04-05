@@ -27,9 +27,11 @@ class StallForm(forms.ModelForm):
     def clean_mou_pdf(self):
         file = self.cleaned_data.get('mou_pdf')
         if not file:
-            raise forms.ValidationError("MOU PDF is required.")
+            return None
         if not file.name.lower().endswith('.pdf'):
             raise forms.ValidationError("Only PDF files are allowed.")
+
         return file
+
     
 

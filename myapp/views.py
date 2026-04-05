@@ -6,8 +6,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from datetime import datetime
-from datetime import date
+from datetime import datetime, date, timedelta
 from django.db.models import Q
 
 @login_required
@@ -142,7 +141,7 @@ def day_view(request, date_str):
     return render(request, "myapp/day_view.html", context)
 
 def calendar_view(request):
-    return render(request, 'myapp/calendar.html')
+    return redirect('index')
 
 from django.contrib.auth.decorators import login_required
 from .models import Event, Stall
@@ -162,6 +161,7 @@ def profile(request):
         "my_stalls": my_stalls,
         "is_superuser": request.user.is_superuser,
         "q": q,
+        "navbar_search": True,
     })
 
 @login_required
@@ -273,16 +273,7 @@ def edit_stall(request, stall_id):
     if request.method == "POST":
         form = StallForm(request.POST, request.FILES, instance=stall)
         if form.is_valid():
-            updated_stall = form.save(commit=False)
-
-            # If a new MOU is uploaded → replace it
-            if 'mou' in request.FILES:
-                if stall.mou and stall.mou.name != request.FILES['mou'].name:
-                    stall.mou.delete(save=False)  # delete old file from storage
-                updated_stall.mou = request.FILES['mou']
-
-            # If no new file → keep existing one
-            updated_stall.save()
+            form.save()
 
             messages.success(request, f"Stall '{form.cleaned_data['name']}' updated successfully!")
             return redirect('index') if request.user.is_superuser else redirect('profile')
@@ -375,15 +366,16 @@ def book_event(request):
                 date = form.cleaned_data['date']
                 location = form.cleaned_data['location']
 
-                # Conflict detection: same date + same location not allowed
                 if Stall.objects.filter(date=date, location=location).exists():
                     messages.error(request, f"❌ Conflict: A stall at {location} is already booked for {date}.")
                 else:
                     stall = form.save(commit=False)
                     stall.user = request.user
 
-                    if 'mou_pdf' in request.FILES:
-                        stall.mou= request.FILES['mou_pdf']
+                    # Optional MOU PDF
+                    mou_file = request.FILES.get("mou_pdf")
+                    if mou_file:
+                        stall.mou_pdf = mou_file
 
                     stall.save()
                     messages.success(request, "✅ Stall booked successfully!")
